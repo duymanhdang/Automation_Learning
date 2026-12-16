@@ -1,0 +1,15 @@
+node_modules/
+test-results/
+playwright-report/
+.tmp/
+
+# Secrets and sessions
+.env
+.env.*
+.auth/
+
+# Personal study notes: keep them on your own machine
+/ROADMAP.md
+/PROGRESS.md
+/roadmap.html
+/roadmap.png
