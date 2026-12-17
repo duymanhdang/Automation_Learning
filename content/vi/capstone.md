@@ -1,4 +1,4 @@
-# C1 | Đề bài và quy tắc | Đọc trước tuần 23
+# C1 | Đề bài và quy tắc | Đọc trước tuần 25
 @project
 ### Đề bài
 Xây một bộ regression test cho **một quy tắc nghiệp vụ** của ứng dụng bạn đang làm, từ **thư mục rỗng**. Phạm vi gợi ý: quy tắc "bắt buộc nhập", 12-15 case chọn từ manual test case của bạn.
@@ -27,7 +27,7 @@ Nếu không truy cập được môi trường công ty, hãy dùng luồng mua
 
 **Đạt khi từ 80 điểm.**
 
-# C2 | Tuần 23: thiết kế và nền móng | 9 giờ
+# C2 | Tuần 25: thiết kế và nền móng | 9 giờ
 @goal
 - Có bản thiết kế được duyệt trước khi viết test.
 - Dự án rỗng chạy được, đăng nhập được hai vai trò.
@@ -55,8 +55,8 @@ Một trang, trả lời:
 
 ### Bước 3: nền móng (5 giờ)
 - `package.json`, `tsconfig.json` (bật `strict`), ESLint, `.gitignore`, `.env.example`.
-- Module đọc cấu hình, báo lỗi rõ khi thiếu (L25).
-- Setup project đăng nhập hai vai trò (L26).
+- Module đọc cấu hình, báo lỗi rõ khi thiếu (L28).
+- Setup project đăng nhập hai vai trò (L29).
 - Một test: mở trang chính và xác nhận đã đăng nhập.
 @gate
 **Buổi duyệt thiết kế.** Mentor sẽ hỏi:
@@ -65,16 +65,16 @@ Một trang, trả lời:
 - Nếu suite dừng giữa chừng, cấu hình còn lại ở trạng thái nào?
 - Case nào có nguy cơ PASS giả cao nhất?
 
-# C3 | Tuần 24: page object và 6 case đầu | 9 giờ
+# C3 | Tuần 26: page object và 6 case đầu | 9 giờ
 @goal
 - Có smoke test và 6 case chạy ổn định.
 - Người khác clone về và chạy được.
 @project
 ### Thứ tự nên làm
 1. Viết **một** test trọn vẹn trước, dù code chưa đẹp.
-2. Tách page object từ test đó (L20).
-3. Viết test thứ hai. Thấy lặp thì tách component hoặc flow (L21, L22).
-4. Tạo fixture khi phần chuẩn bị lặp lại (L24).
+2. Tách page object từ test đó (L23).
+3. Viết test thứ hai. Thấy lặp thì tách component hoặc flow (L24, L25).
+4. Tạo fixture khi phần chuẩn bị lặp lại (L27).
 5. Hoàn thành 6 case.
 
 Đi từ code thật tới trừu tượng giúp bạn không xây những thứ không ai cần.
@@ -88,16 +88,16 @@ Một trang, trả lời:
 @gate
 **Review code lần 1.** Mentor clone repo vào thư mục mới và làm đúng theo README. Nếu phải hỏi bạn, README chưa đạt.
 
-# C4 | Tuần 25: API, dữ liệu và case phủ định | 9 giờ
+# C4 | Tuần 27: API, dữ liệu và case phủ định | 9 giờ
 @goal
 - Chuẩn bị và khôi phục cấu hình bằng API.
 - Đủ 12-15 case, gồm các case phủ định có giá trị.
 @project
 ### Việc cần làm
-1. API client có kiểu, lỗi có ngữ cảnh (L29).
+1. API client có kiểu, lỗi có ngữ cảnh (L32).
 2. Kiểm tra điều kiện **chỉ đọc** trước khi ghi. Thiếu thì BLOCKED kèm hướng dẫn.
 3. Bật cấu hình cần thiết bằng API, ghi lại trạng thái chuẩn, khôi phục sau khi chạy.
-4. Chuyển các case giống nhau sang data-driven (L27).
+4. Chuyển các case giống nhau sang data-driven (L30).
 5. Case phủ định: có positive control, có dấu hiệu "đã xử lý xong".
 
 ### Thử phá chính test của bạn
@@ -112,13 +112,13 @@ Test nào vẫn PASS sau khi bị phá là test chưa bảo vệ được gì.
 @gate
 **Review code lần 2 và diễn tập lỗi.** Mentor cài 3 lỗi: một ở locator, một ở cách chờ, một ở dữ liệu. Bạn có 60 phút để tìm nguyên nhân và giải thích bằng chứng.
 
-# C5 | Tuần 26: báo cáo, CI và bảo vệ | 9 giờ
+# C5 | Tuần 28: báo cáo, CI và bảo vệ | 9 giờ
 @goal
 - Báo cáo trung thực, pipeline chạy được, tài liệu đủ.
 - Bảo vệ được mọi quyết định kỹ thuật.
 @project
 ### Hoàn thiện (6 giờ)
-1. Báo cáo có PASS, FAIL, BLOCKED, INCONCLUSIVE, và đủ mọi case trong phạm vi (L34).
+1. Báo cáo có PASS, FAIL, BLOCKED, INCONCLUSIVE, và đủ mọi case trong phạm vi (L39).
 2. Pipeline: type check, lint, smoke. Nếu runner không vào được môi trường, chạy phần trang demo và ghi rõ cách chạy phần còn lại.
 3. README: mục đích, 5 bước chạy, cách thêm case, cách xử lý lỗi thường gặp.
 4. Danh sách giới hạn đã biết. Trung thực ở đây được cộng điểm.

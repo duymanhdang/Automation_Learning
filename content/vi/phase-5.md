@@ -1,4 +1,4 @@
-# L31 | page.evaluate và SAP UI5 | 8 giờ
+# L36 | page.evaluate và SAP UI5 | 8 giờ
 @goal
 - Giải thích hai thế giới: Node và trình duyệt.
 - Truyền dữ liệu qua `page.evaluate` đúng cách.
@@ -11,7 +11,7 @@
 | Có | `fs`, biến của test, Playwright | `document`, `window`, `sap` |
 | Không có | `document` | `fs`, biến của test |
 
-`page.evaluate(fn, arg)` gửi **bản text của hàm** sang trình duyệt để chạy. Hàm đó không nhìn thấy biến bên ngoài; muốn dùng phải truyền qua `arg`. Kết quả trả về phải chuyển được thành dữ liệu: object, chuỗi, số. Không trả về được phần tử DOM hay hàm (muốn giữ tham chiếu thì dùng `evaluateHandle`).
+`page.evaluate(fn, arg)` gửi **bản text của hàm** sang trình duyệt để chạy. Hàm đó không nhìn thấy biến bên ngoài; muốn dùng phải truyền qua `arg`. Kết quả trả về phải chuyển được thành dữ liệu: object, chuỗi, số. Nếu trả về phần tử DOM hay hàm, bạn không thấy lỗi nào, chỉ nhận được thứ vô dụng như chuỗi `ref: <Node>` hoặc `undefined`. Muốn giữ tham chiếu tới phần tử thì dùng locator, hoặc `evaluateHandle`.
 
 **SAP UI5** vẽ giao diện từ các **control** (Button, Input, Select...). Mỗi control có id, thuộc tính và sự kiện, rồi sinh ra HTML. Id tự sinh như `__input12` thay đổi theo lần chạy, nhưng *loại control, label, phần đuôi id do dev đặt* thì ổn định.
 
@@ -47,7 +47,7 @@ Trang UI5 nhỏ để luyện tập, lưu thành `ui5.html`:
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="https://ui5.sap.com/resources/sap-ui-core.js"
+  <script id="sap-ui-bootstrap" src="https://ui5.sap.com/resources/sap-ui-core.js"
     data-sap-ui-libs="sap.m" data-sap-ui-theme="sap_horizon" data-sap-ui-async="true"
     data-sap-ui-on-init="start"></script>
   <script>
@@ -67,6 +67,8 @@ Trang UI5 nhỏ để luyện tập, lưu thành `ui5.html`:
 <body class="sapUiBody" id="content"></body>
 </html>
 ```
+
+Trang này khởi động bằng một hàm toàn cục (`start`) để ví dụ gói gọn trong một file. Ứng dụng UI5 thật khởi động từ một module: `data-sap-ui-on-init="module:my/app/main"`.
 
 Đọc và điều khiển control:
 
@@ -95,14 +97,15 @@ test('điều khiển control UI5', async ({ page }) => {
 });
 ```
 
-**Phiên bản UI5.** `Element.getElementById` có từ UI5 1.119. Dự án cũ dùng `sap.ui.getCore().byId(id)`, và `sap.ui.core.Element.registry` để duyệt mọi control. Các cách cũ này đã bị đánh dấu lỗi thời, nên hãy kiểm tra phiên bản UI5 của ứng dụng trước khi viết helper.
+**Phiên bản UI5.** `Element.getElementById` có từ UI5 1.119. Để duyệt mọi control, dùng module `sap/ui/core/ElementRegistry` (từ 1.120). Dự án cũ dùng `sap.ui.getCore().byId(id)` và `sap.ui.core.Element.registry`. Các cách cũ này đã bị đánh dấu lỗi thời, nên hãy kiểm tra phiên bản UI5 của ứng dụng trước khi viết helper.
 
 Helper chọn nhiều giá trị, phiên bản an toàn:
 
 ```ts
 async function selectKeys(page: Page, controlId: string, keys: string[]): Promise<void> {
   const missing = await page.evaluate(([id, wanted]) => {
-    const c = (window as any).sap.ui.getCore().byId(id);
+    const Element = (window as any).sap.ui.require('sap/ui/core/Element');
+    const c = Element.getElementById(id);
     const available: string[] = c.getItems().map((i: any) => i.getKey());
     const notFound = wanted.filter((k) => !available.includes(k));
     if (notFound.length) return notFound;          // chưa đổi gì cả
@@ -132,8 +135,12 @@ Lõi của một framework cho UI5 thường là một class bọc các thao tá
 - `evaluate` chạy ở trình duyệt, dữ liệu truyền qua tham số.
 - Tìm control theo loại và label, không theo id tự sinh.
 - Hành vi cần test: ưu tiên thao tác như người dùng.
+@more
+- [Playwright: Evaluating JavaScript](https://playwright.dev/docs/evaluating): thêm các cách truyền tham số và handle vào trang.
+- [UI5: Use stable IDs](https://github.com/UI5/docs/blob/main/docs/03_Get-Started/use-stable-ids-79e910e.md): vì sao id tự sinh thay đổi, kèm ví dụ để bạn đưa cho dev xem.
+- [UI5: Deprecated Core API](https://github.com/UI5/docs/blob/main/docs/04_Essentials/deprecated-core-api-798dd9a.md): thứ thay thế cho từng lời gọi `sap.ui.getCore()` cũ.
 
-# L32 | Đọc một test từ đầu đến cuối | 6 giờ
+# L37 | Đọc một test từ đầu đến cuối | 6 giờ
 @goal
 - Lần theo một test qua mọi tầng của framework.
 - Vẽ được đường đi của lời gọi.
@@ -205,7 +212,7 @@ spec DL-01
  └─ teardown             → ảnh bằng chứng
 ```
 
-**Bây giờ hãy đọc phản biện.** DL-03 mong đợi `open`, mà form cũng `open` ngay từ đầu. `expect.poll` PASS ngay lần đọc đầu tiên, có thể trước khi trang kịp xử lý. Test này chưa chứng minh được gì. Cần chờ giao diện ổn định **và** có positive control (L16).
+**Bây giờ hãy đọc phản biện.** DL-03 mong đợi `open`, mà form cũng `open` ngay từ đầu. `expect.poll` PASS ngay lần đọc đầu tiên, có thể trước khi trang kịp xử lý. Test này chưa chứng minh được gì. Cần chờ giao diện ổn định **và** có positive control (L18).
 @practice
 [B] Với ví dụ trên, trả lời: chữ `'Address'` nên đặt ở đâu? Nếu label đổi tên, sửa mấy chỗ?
 [I] Chọn test đơn giản nhất trong một framework thật. Vẽ sơ đồ đường đi đầy đủ, ghi tên file và tầng.
@@ -225,8 +232,12 @@ Q: Khi nào `expect.poll(...).toBe('open')` cho PASS giả?
 - Đi theo một test, không đọc theo file.
 - Hỏi nguồn của từng giá trị và đường lỗi.
 - Tự giải thích trước, nhờ phản biện sau.
+@more
+- [VS Code: Code navigation](https://code.visualstudio.com/docs/editing/editingevolved): Go to Definition, Peek và các cách khác để đi lại trong code.
+- [VS Code: Debugging](https://code.visualstudio.com/docs/debugtest/debugging): dừng ở breakpoint và xem giá trị thật dọc đường đi.
+- [Playwright: Fixtures](https://playwright.dev/docs/test-fixtures): thứ tự fixture được dựng lên và dọn đi.
 
-# L33 | Phân loại lỗi và test không ổn định | 7 giờ
+# L38 | Phân loại lỗi và test không ổn định | 7 giờ
 @goal
 - Phân loại fail: sản phẩm, test, dữ liệu, môi trường.
 - Tìm và sửa nguyên nhân flaky.
@@ -248,13 +259,13 @@ Mỗi lần FAIL phải trả lời: **lỗi của ai?**
 | Nguyên nhân | Cách sửa |
 |---|---|
 | Chờ chưa đủ điều kiện | Chờ kết quả nghiệp vụ (L12) |
-| Test phụ thuộc nhau | Tự chuẩn bị dữ liệu (L23) |
-| Dữ liệu dùng chung bị đổi | Dữ liệu riêng (L27) |
+| Test phụ thuộc nhau | Tự chuẩn bị dữ liệu (L26) |
+| Dữ liệu dùng chung bị đổi | Dữ liệu riêng (L30) |
 | Cache của server | Biết thời gian cache, chờ dấu hiệu đã cập nhật |
-| Thiếu `await` | ESLint (L36) |
+| Thiếu `await` | ESLint (L41) |
 | Phiên hết hạn giữa chừng | Kiểm tra phiên, đăng nhập lại ở setup |
 
-**Retry** giúp phân biệt "luôn fail" với "lúc được lúc không". Nó không phải cách sửa.
+**Retry** giúp phân biệt "luôn fail" với "lúc được lúc không". Nó không phải cách sửa. Playwright gắn nhãn **flaky** cho test fail lần đầu rồi pass khi retry, và mặc định lượt chạy vẫn được tính là thành công. Hãy đọc danh sách đó, hoặc thêm `--fail-on-flaky-tests` để không ai bỏ qua được.
 @code
 Quy trình phân loại:
 
@@ -274,9 +285,10 @@ FAIL
 ```bash
 npx playwright test -g "DL-03" --repeat-each=20 --workers=1
 npx playwright test -g "DL-03" --repeat-each=20 --workers=4   # lộ ra xung đột dữ liệu
+npx playwright test --shuffle   # thứ tự ngẫu nhiên: lộ ra test phụ thuộc nhau
 ```
 
-Nếu chỉ fail khi có 4 worker, nghi ngờ dữ liệu dùng chung.
+Nếu chỉ fail khi có 4 worker, nghi ngờ dữ liệu dùng chung. `--shuffle` (từ Playwright 1.64) in ra một seed. Truyền lại seed đó, `--shuffle <seed>`, để chạy đúng thứ tự cũ.
 
 Log có ích trả lời: đang làm gì, với dữ liệu nào.
 
@@ -303,7 +315,7 @@ test('tổng tiền làm tròn đúng', async ({ page }) => {
 });
 ```
 
-`test.fail()` nghĩa là "tôi biết test này sẽ fail". Khi bug được sửa, Playwright báo *"expected to fail, but passed"*, nhắc bạn gỡ dòng này. Cân nhắc với đội của bạn: báo cáo sẽ hiện test này như **đã qua theo dự kiến**, nên vẫn cần theo dõi danh sách bug riêng.
+`test.fail()` nghĩa là "tôi biết test này sẽ fail". Khi bug được sửa, Playwright báo *"expected to fail, but passed"*, nhắc bạn gỡ dòng này. Cân nhắc với đội của bạn: báo cáo sẽ hiện test này như **đã qua theo dự kiến**, nên vẫn cần theo dõi danh sách bug riêng. Nó cũng chấp nhận **mọi** bước kiểm tra bị fail, nên một bug mới trong cùng test sẽ bị che mất.
 
 ```ts bad
 throw new Error('Not found');
@@ -330,8 +342,12 @@ Người đọc báo cáo mất niềm tin rất nhanh. Vài test flaky bị b�
 - Phân loại trước khi sửa.
 - Giữ kỳ vọng đúng, kể cả khi có bug đã biết.
 - Lỗi tốt cho biết chờ gì và thấy gì.
+@more
+- [Playwright: Retries](https://playwright.dev/docs/test-retries): "flaky" nghĩa chính xác là gì, và khi nào nên retry muộn hơn thay vì ngay lập tức.
+- [Playwright: Parallelism](https://playwright.dev/docs/test-parallel#avoiding-shared-state-in-parallel-tests): các cách loại bỏ trạng thái dùng chung giữa các test.
+- [Playwright: Trace viewer](https://playwright.dev/docs/trace-viewer): xem từng thao tác của test bị fail, trước và sau.
 
-# L34 | Verdict và báo cáo | 6 giờ
+# L39 | Verdict và báo cáo | 6 giờ
 @goal
 - Dùng `TestInfo`, annotation, attachment.
 - Thiết kế hệ thống kết quả nhiều hơn PASS/FAIL.
@@ -395,7 +411,7 @@ await test.info().attach('trước khi gửi', {
 });
 ```
 
-Reporter riêng, ghi mỗi test một dòng JSON:
+Reporter riêng, ghi một dòng JSON cho mỗi lần test chạy (mỗi lần retry thêm một dòng, nên hãy lấy dòng có `retry` lớn nhất):
 
 ```ts
 import fs from 'node:fs';
@@ -428,7 +444,7 @@ worst(results);
 [B] Đính kèm ảnh trước và sau một thao tác, mở báo cáo HTML để xem.
 [I] Hoàn thiện `JsonlReporter` và chạy Result Analyzer trên kết quả thật của bạn.
 [A] Thiết kế cách bảo đảm case bị crash vẫn có mặt trong báo cáo.
-?? Auto fixture (L24): sau `use()`, kiểm tra đã có annotation `verdict` chưa.
+?? Auto fixture (L27): sau `use()`, kiểm tra đã có annotation `verdict` chưa.
 @quiz
 Q: Field đã bị khoá sẵn trước khi nhập dữ liệu. Sau khi nhập, field bị khoá đúng kỳ vọng. Verdict?
 - PASS
@@ -443,8 +459,13 @@ Chuẩn mực này đến từ tư duy QA, không phải từ Playwright. Đây 
 - Không có bằng chứng thì không PASS.
 - Tách BLOCKED và INCONCLUSIVE khỏi FAIL.
 - Mọi case trong kế hoạch phải có mặt trong báo cáo.
+@more
+- [Playwright: Reporters](https://playwright.dev/docs/test-reporters): các reporter có sẵn và cách chạy nhiều reporter cùng lúc.
+- [Playwright: Reporter API](https://playwright.dev/docs/api/class-reporter): mọi sự kiện mà reporter của bạn có thể lắng nghe, theo thứ tự.
+- [Playwright: TestInfo](https://playwright.dev/docs/api/class-testinfo): mọi điều một test biết về chính nó khi đang chạy.
+- [Playwright: Annotations](https://playwright.dev/docs/test-annotations): skip, fail và annotation của riêng bạn.
 
-# G5 | Mini-project và Gate 5 | Cuối tuần 20
+# G5 | Mini-project và Gate 5 | Cuối tuần 22
 @project
 ### Dự án: bảo trì một framework thật
 Làm việc trên một nhánh học tập, trên môi trường test, **sau khi được đồng ý**.
@@ -456,6 +477,7 @@ Làm việc trên một nhánh học tập, trên môi trường test, **sau khi
 **An toàn:** suite có thể bật/tắt cấu hình dùng chung. Đọc phần setup trước khi chạy, và báo cho người đang dùng môi trường đó.
 @gate
 Tự làm, không dùng AI.
+- Đạt từ 80/100 trong **bài kiểm tra cuối chặng** (mục cuối của danh mục bài học): có viết code, đồng hồ và chấm điểm tự động.
 - Phân loại đúng 5 lỗi: sản phẩm, test, dữ liệu, môi trường.
 - Vẽ đường đi của một test thật từ spec tới trình duyệt, không nhìn tài liệu.
 - Chỉ ra một PASS không có giá trị chứng minh, và cách sửa.

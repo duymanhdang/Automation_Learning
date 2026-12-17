@@ -16,9 +16,9 @@ Trình duyệt có sẵn bộ máy chạy JavaScript. **Node.js** đem bộ máy
 
 **`npm install` khác `npm ci`.** `npm install` có thể cập nhật lock file. `npm ci` xoá `node_modules` và cài đúng y lock file. Khi lấy dự án của người khác về, hoặc chạy trên CI, hãy dùng `npm ci`.
 
-**TypeScript** là JavaScript cộng thêm kiểu dữ liệu. Playwright tự chuyển TypeScript thành JavaScript khi chạy, nhưng **không kiểm tra kiểu**. Vì vậy test vẫn có thể chạy dù code sai kiểu. Muốn kiểm tra, bạn phải gọi `npx tsc --noEmit`.
+**TypeScript** là JavaScript cộng thêm kiểu dữ liệu. Playwright tự chuyển TypeScript thành JavaScript khi chạy, nhưng **không kiểm tra kiểu**. Vì vậy test vẫn có thể chạy dù code sai kiểu. Muốn kiểm tra, bạn phải gọi `npx tsc --noEmit`, và thư mục gốc phải có `tsconfig.json`.
 @code
-Tạo dự án mới:
+Tạo dự án mới. Hãy cài Node.js bản LTS mới nhất trước; Playwright hiện cần Node 22 trở lên.
 
 ```bash
 mkdir pw-practice
@@ -29,26 +29,55 @@ npx playwright test            # chạy toàn bộ test
 npx playwright show-report     # mở báo cáo HTML
 ```
 
-Một `package.json` tối giản:
+Lệnh khởi tạo để trống phần `scripts`. Hãy sửa `package.json` thành dạng tối giản như sau:
 
 ```json
 {
   "name": "pw-practice",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.1",
-    "typescript": "^5.7.2"
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }
 ```
 
 - `scripts`: gõ `npm run typecheck` thay cho lệnh dài.
 - `devDependencies`: thư viện chỉ cần khi phát triển và test.
-- `^1.49.1`: cho phép bản mới hơn trong cùng major (1.x). Ghi `1.49.1` nếu muốn cố định.
+- `"type": "module"`: Node hiểu `import` / `export` trong mọi file của dự án.
+- `^1.66.0`: cho phép bản mới hơn trong cùng major (1.x). Ghi `1.66.0` nếu muốn cố định.
+- `typescript` dùng bản 6: bản 7 đã có, nhưng công cụ kiểm tra code ở bài L41 chưa hỗ trợ.
+
+Lệnh khởi tạo cũng **không** tạo `tsconfig.json`. Thiếu file này, `npx tsc --noEmit` chỉ in phần trợ giúp và không kiểm tra gì. Hãy tự tạo nó ở thư mục gốc:
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true
+  }
+}
+```
+
+- `strict`: bật nhóm luật kiểm tra chặt. TypeScript 6 trở lên bật sẵn; ghi ra để ai đọc cũng thấy.
+- `types`: cho TypeScript biết `process`, `node:fs` và các phần khác của Node. Từ TypeScript 6, bạn phải khai báo rõ.
+- `moduleDetection`: coi mỗi file là một module riêng, nên hai file bài tập được phép dùng trùng tên biến.
+- `allowImportingTsExtensions`: cho phép `import` kèm đuôi `.ts`. Bạn sẽ cần ở bài L09.
+
+Để chạy một file luyện tập không cần trình duyệt, gọi thẳng Node (22.18 trở lên). Giống Playwright, Node chỉ bỏ phần kiểu đi chứ không kiểm tra kiểu:
+
+```bash
+node src/practice.ts
+```
 
 Test đầu tiên, `tests/first.spec.ts`:
 
@@ -86,6 +115,11 @@ Trong framework thật, `scripts` là "cửa vào" cho người mới: `npm run 
 - Node chạy code test, trình duyệt chạy trang web. Đó là hai nơi khác nhau.
 - Lock file phải được commit. `node_modules` thì không.
 - Chạy test và kiểm tra kiểu là hai việc riêng.
+@more
+- [Playwright: Installation](https://playwright.dev/docs/intro): yêu cầu hệ thống, các file được tạo và lệnh chạy đầu tiên
+- [Playwright: TypeScript](https://playwright.dev/docs/test-typescript): vì sao Playwright không kiểm tra kiểu, và nó đọc phần nào của `tsconfig.json`
+- [npm ci](https://docs.npmjs.com/cli/commands/npm-ci): danh sách đầy đủ điểm khác với `npm install`
+- [Node.js: Running TypeScript Natively](https://nodejs.org/learn/typescript/run-natively): cách Node chạy file `.ts` và giới hạn của nó
 
 # L02 | Git cơ bản | 3 giờ
 @goal
@@ -110,20 +144,32 @@ Chu trình hằng ngày:
 
 ```bash
 git status                         # đang có thay đổi gì?
-git diff                           # đã sửa chính xác những gì?
+git diff                           # đã sửa gì mà chưa add?
 git add tests/login.spec.ts        # chọn đúng file
 git commit -m "Add negative login test"
 git log --oneline -5               # 5 commit gần nhất
 git push                           # đưa lên remote
 ```
 
+Lần đầu push một nhánh mới, dùng `git push -u origin <branch>` để nối nhánh đó với remote. `git diff` không hiện file mới tạo; xem chúng bằng `git status`.
+
 Hoàn tác:
 
 | Tình huống | Lệnh | Rủi ro |
 |---|---|---|
 | Bỏ chọn file đã `add` | `git restore --staged <file>` | Không mất code |
-| Bỏ thay đổi chưa commit | `git restore <file>` | **Mất** thay đổi đó |
+| Bỏ thay đổi chưa `add` | `git restore <file>` | **Mất** thay đổi đó |
 | Đảo ngược một commit đã push | `git revert <hash>` | An toàn, tạo commit mới |
+
+**Cất tạm bằng `git stash`.** Bạn đang sửa dở thì phải chuyển sang việc gấp, và code chưa đủ tốt để commit. `git stash` cất các thay đổi đi và đưa thư mục về đúng commit gần nhất:
+
+```bash
+git stash push -u -m "half-done cart test"   # -u: cất cả file mới tạo
+git stash list                               # đang cất những gì?
+git stash pop                                # lấy lại bản cất gần nhất
+```
+
+Stash chỉ nằm ở máy bạn và rất dễ bị quên. Chỉ dùng cho khoảng ngắn; việc kéo dài thì hãy commit lên một nhánh riêng.
 
 `.gitignore` cho dự án Playwright:
 
@@ -147,9 +193,9 @@ Fix cart badge locator after UI change
 Move login steps into LoginPage
 ```
 @practice
-[B] Khởi tạo Git cho `pw-practice`, tạo `.gitignore`, rồi tạo 3 commit nhỏ, mỗi commit một ý.
+[B] Khởi tạo Git cho `pw-practice` bằng `git init`, bổ sung các dòng còn thiếu vào `.gitignore` mà Playwright đã tạo sẵn, rồi tạo 3 commit nhỏ, mỗi commit một ý.
 [I] Sửa hai file cho hai việc khác nhau, nhưng tách thành hai commit riêng. Dùng `git diff --staged` để kiểm tra trước khi commit.
-[A] Tạo file `.env` giả, cố tình commit, rồi trả lời: xoá file ở commit sau có đủ an toàn không? Chứng minh bằng một lệnh Git.
+[A] Tạo file `.env` giả, cố tình commit (dùng `git add -f` nếu Git đang bỏ qua nó), rồi trả lời: xoá file ở commit sau có đủ an toàn không? Chứng minh bằng một lệnh Git.
 ?? Thử `git log --all -- .env`, rồi `git show <hash>:.env`.
 @quiz
 Q: Bạn đã commit nhưng đồng nghiệp chưa thấy code. Thiếu bước nào?
@@ -168,6 +214,11 @@ Một commit tốt giúp trả lời câu hỏi "test này bắt đầu fail t�
 - Working → staging → repository → remote.
 - Luôn xem `git diff` trước khi commit.
 - Mật khẩu đã vào Git là mật khẩu đã lộ.
+@more
+- [Pro Git: What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F): hình vẽ ba trạng thái và ý tưởng "ảnh chụp"
+- [Pro Git: Undoing Things](https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things): các cách hoàn tác, và cách nào làm mất code
+- [git stash](https://git-scm.com/docs/git-stash): các tuỳ chọn và tình huống dùng mẫu
+- [gitignore](https://git-scm.com/docs/gitignore): cú pháp mẫu và cách ngừng theo dõi một file
 
 # L03 | Giá trị, biến và phép so sánh | 4 giờ
 @goal
@@ -185,11 +236,11 @@ Một commit tốt giúp trả lời câu hỏi "test này bắt đầu fail t�
 | `undefined` | | Chưa có giá trị |
 | `null` | `null` | Cố ý để trống |
 
-Mọi thứ đọc từ màn hình đều là **string**. Giá tiền `'29.99'` phải được đổi sang số trước khi so sánh lớn nhỏ.
+Mọi đoạn chữ đọc từ màn hình đều là **string**. Giá tiền `'29.99'` phải được đổi sang số trước khi so sánh lớn nhỏ.
 
 **`===` so sánh cả kiểu lẫn giá trị.** `==` tự đổi kiểu nên dễ gây bất ngờ. Luôn dùng `===`.
 
-**Truthy / falsy.** Trong `if`, các giá trị sau bị coi là sai: `false`, `0`, `''`, `null`, `undefined`, `NaN`. Cạm bẫy: số lượng `0` là dữ liệu hợp lệ nhưng lại falsy.
+**Truthy / falsy.** Trong `if`, các giá trị sau bị coi là sai: `false`, `0`, `''`, `null`, `undefined`, `NaN` (và vài giá trị hiếm gặp như `-0`, `0n`). Hầu như mọi giá trị khác đều là đúng, kể cả `'0'` và `[]`. Cạm bẫy: số lượng `0` là dữ liệu hợp lệ nhưng lại falsy.
 
 **Hai toán tử rất hay gặp:**
 - `a?.b`: nếu `a` là `null` hoặc `undefined` thì trả về `undefined`, không báo lỗi.
@@ -254,13 +305,18 @@ Q: Giá trị của `'' ?? 'mặc định'` là gì?
 - undefined
 > `??` chỉ thay `null` và `undefined`. Chuỗi rỗng là một giá trị có thật.
 Q: Vì sao `expect(priceText > 100)` là một kiểm tra nguy hiểm?
-> `priceText` là string, JavaScript sẽ ngầm đổi kiểu. `'$120' > 100` cho ra `false` vì `'$120'` đổi sang số là `NaN`. Hãy làm sạch và đổi sang số một cách rõ ràng.
+> Có hai lỗi. Thứ nhất, sau `expect(...)` không có matcher nào, nên nó không kiểm tra gì và không bao giờ FAIL. Thứ hai, `priceText` là string nên JavaScript ngầm đổi kiểu: `'$120' > 100` cho ra `false`, vì `'$120'` đổi sang số là `NaN`. `tsc` có báo lỗi so sánh string với number, nhưng Playwright vẫn chạy. Hãy làm sạch, đổi sang số, rồi viết `expect(price).toBeGreaterThan(100)`.
 @real
 Framework thường có một hàm chuẩn hoá giá trị trước khi so sánh, ví dụ coi `''`, `null` và `undefined` là cùng một "trống". Rất tiện, nhưng mỗi luật chuẩn hoá là một chỗ có thể che bug. Người viết test phải biết nó đang bỏ qua điều gì.
 @summary
-- Dữ liệu từ màn hình luôn là string.
+- Chữ đọc từ màn hình luôn là string.
 - Dùng `===` và `??`; cẩn thận với `0` và `''`.
 - Chuẩn hoá quá tay có thể tạo PASS giả.
+@more
+- [MDN: Data types and data structures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures): các kiểu dữ liệu và cách JavaScript tự đổi kiểu
+- [MDN: Equality comparisons and sameness](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness): bảng so sánh `==` và `===` với từng kiểu
+- [MDN: Falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy): danh sách đầy đủ các giá trị falsy
+- [MDN: Nullish coalescing (??)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing): khác biệt giữa `??` và `||`
 
 # L04 | Điều kiện, vòng lặp và hàm | 5 giờ
 @goal
@@ -332,6 +388,18 @@ function canSubmit(hasName: boolean, hasPrice: boolean, isLocked: boolean): bool
   return hasName && hasPrice && !isLocked;
 }
 ```
+
+**Xem code chạy từng bước bằng breakpoint.** Thay vì rải `console.log` khắp nơi, hãy cho chương trình dừng lại và nhìn vào bên trong. Trong VS Code:
+
+1. Bấm vào lề trái cạnh số dòng (hoặc nhấn `F9`) để đặt breakpoint, một chấm đỏ. Ví dụ, đặt ở dòng `return` cuối cùng của `verdict`.
+2. Mở Command Palette (`Ctrl+Shift+P`), chọn **Debug: Create JavaScript Debug Terminal**. Mọi chương trình Node chạy trong terminal này đều tự gắn với debugger.
+3. Chạy file như bình thường trong terminal đó:
+
+```bash
+node src/verdict.ts
+```
+
+Chương trình dừng *trước khi* chạy dòng có chấm đỏ. Xem giá trị của `expected`, `actual` trong mục **Variables**, và xem ai đã gọi hàm trong **Call Stack**. `F10` chạy dòng hiện tại, `F11` đi vào trong hàm, `F5` chạy tiếp tới breakpoint sau.
 @practice
 [B] Viết `discount(price, percent)` trả về giá sau giảm. Kiểm tra với 0%, 10%, 100%.
 [I] Viết `countByStatus(list, status)` đếm số kết quả có trạng thái cho trước, chỉ dùng `for...of`.
@@ -351,6 +419,11 @@ Các hàm chờ trong framework đều nhận callback, ví dụ `until(đọcGi
 - Một hàm, một việc, tên rõ nghĩa.
 - Có `{ }` thì phải có `return`.
 - Callback là hàm được đưa cho người khác gọi.
+@more
+- [MDN: Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions): tham số, scope và arrow function
+- [MDN: Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures): ví dụ từng bước về closure
+- [VS Code: Debug code](https://code.visualstudio.com/docs/debugtest/debugging): breakpoint, chạy từng bước và xem biến
+- [VS Code: Node.js debugging](https://code.visualstudio.com/docs/nodejs/nodejs-debugging): JavaScript Debug Terminal và auto attach
 
 # L05 | Array, object và collection | 6 giờ
 @goal
@@ -388,7 +461,7 @@ console.log(results.some((r) => r.ms > 5000));            // => true
 console.log([].every((x) => x === 'PASS'));               // => true
 ```
 
-Dòng đầu đọc từ trái sang phải: giữ các dòng FAIL, rồi lấy `id` của từng dòng.
+Dòng `failedIds` đọc từ trái sang phải: giữ các dòng FAIL, rồi lấy `id` của từng dòng.
 
 Destructuring và spread:
 
@@ -445,6 +518,11 @@ Q: Sau `const b = a; b.name = 'X';` thì `a.name` là gì (a là object)?
 - `filter` để chọn, `map` để biến đổi, `find` để lấy một.
 - `every` trên array rỗng là `true`: hãy kiểm tra số lượng.
 - Spread tạo bản sao nông; cái viết sau ghi đè.
+@more
+- [MDN: Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array): tra cứu mọi phương thức, và phương thức nào thay đổi array gốc
+- [MDN: Array.prototype.every()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every): vì sao array rỗng cho kết quả `true`
+- [MDN: Spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax): gộp object và giới hạn của bản sao nông
+- [MDN: Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map): bảng so sánh `Map` với object
 
 # L06 | String và regex | 4 giờ
 @goal
@@ -458,13 +536,15 @@ Text trên giao diện thường có khoảng trắng thừa, xuống dòng, ký
 
 | Ký hiệu | Nghĩa | Ví dụ |
 |---|---|---|
-| `\d` | Một chữ số | `\d{10}`: đúng 10 chữ số |
+| `\d` | Một chữ số | `\d{10}`: 10 chữ số liền nhau |
 | `\s` | Khoảng trắng, xuống dòng | `\s+`: một hoặc nhiều |
-| `.` | Bất kỳ ký tự nào | `.*`: bao nhiêu cũng được |
+| `.` | Bất kỳ ký tự nào, trừ xuống dòng | `.*`: bao nhiêu cũng được |
 | `^` `$` | Đầu và cuối chuỗi | `^OK$`: đúng chữ OK |
 | `( )` | Nhóm cần lấy ra | `Order (\d+)` |
 | `a\|b` | a hoặc b | `^(OK\|Yes)$` |
 | `i` (cờ) | Không phân biệt hoa thường | `/error/i` |
+
+Regex tìm **một phần** của chuỗi. `\d{10}` vẫn khớp bên trong một dãy 12 chữ số. Muốn giới hạn, hãy thêm `^`, `$` hoặc phần chữ xung quanh.
 
 **Ký tự đặc biệt** như `.`, `(`, `$` phải thêm `\` nếu muốn hiểu theo nghĩa đen. Khi ghép dữ liệu vào regex, hãy escape dữ liệu đó trước.
 @code
@@ -500,6 +580,8 @@ console.log(new RegExp(`^${label}$`).test(label));            // => false
 console.log(new RegExp(`^${escapeRe(label)}$`).test(label));  // => true
 ```
 
+Từ Node 24, JavaScript có sẵn `RegExp.escape(label)` cho đúng việc này, và nó xử lý được nhiều trường hợp hơn. Trên Node 22, hãy dùng hàm nhỏ ở trên.
+
 ```ts bad
 await page.locator('button', { hasText: /OK/ }).click();   // khớp cả "BOOK NOW"
 ```
@@ -518,7 +600,7 @@ Q: Regex nào chỉ khớp đúng chữ "Save", không khớp "Save as"?
 * /^Save$/
 - /Save*/
 > `^` và `$` buộc toàn bộ chuỗi phải khớp.
-Q: Kiểm tra `/error/i.test(message)` bị FAIL với câu "Saved with no errors". Vấn đề nằm ở đâu?
+Q: Một test báo FAIL mỗi khi `/error/i.test(message)` là `true`. Nó báo FAIL với câu "Saved with no errors". Vấn đề nằm ở đâu?
 > Regex quá lỏng: nó khớp chữ "error" bên trong "errors". Hãy kiểm tra đúng câu thông báo mong đợi, hoặc kiểm tra loại hộp thoại lỗi.
 @real
 Sau khi submit, số chứng từ mới thường chỉ xuất hiện trong thông báo. Framework phải lấy đúng mã **mới**, không nhầm với mã cũ đang có sẵn trên màn hình. Cách làm: ghi lại các mã trước khi bấm, rồi tìm mã chưa có trong danh sách đó.
@@ -526,6 +608,11 @@ Sau khi submit, số chứng từ mới thường chỉ xuất hiện trong thô
 - Làm sạch text trước, so sánh sau.
 - `^...$` khi cần khớp chính xác.
 - Không tìm thấy thì báo lỗi rõ ràng.
+@more
+- [MDN: Regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions): hướng dẫn viết regex từ đầu
+- [MDN: Regex cheat sheet](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet): bảng tra nhanh các ký hiệu
+- [MDN: String.prototype.match()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match): kết quả khác nhau khi có và không có cờ `g`
+- [MDN: RegExp.escape()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape): cách escape có sẵn và phiên bản nào hỗ trợ
 
 # L07 | Mô tả dữ liệu bằng TypeScript | 5 giờ
 @goal
@@ -540,9 +627,10 @@ Kiểu dữ liệu là **bản hợp đồng**. Bạn viết ra hình dạng d�
 - **Union** `A | B`: giá trị là A hoặc B. `'PASS' | 'FAIL'` tốt hơn `string`, vì gõ nhầm `'PAS'` sẽ bị báo ngay.
 - **`?`**: thuộc tính không bắt buộc. Người dùng phải xử lý trường hợp thiếu.
 - **`Record<K, V>`**: object có khoá kiểu K, giá trị kiểu V. Nếu K là union, bạn phải khai đủ mọi khoá.
-- **`as const`**: giữ giá trị ở dạng cụ thể nhất, để tạo union từ array.
+- **`keyof T`**: union gồm tên mọi thuộc tính của T. Với `{ name: string; price: number }`, đó là `'name' | 'price'`.
+- **`as const`**: giữ giá trị ở dạng cụ thể nhất và chỉ cho đọc, để tạo union từ array.
 
-Kiểu chỉ tồn tại lúc viết code. Khi chạy, chúng biến mất. Vì vậy TypeScript **không** kiểm tra giúp bạn dữ liệu từ API hay file JSON.
+Kiểu chỉ tồn tại lúc viết code. Khi chạy, chúng biến mất. Vì vậy TypeScript **không** kiểm tra giúp bạn dữ liệu từ API hay file JSON được đọc lúc chạy.
 @code
 ```ts
 interface Product {
@@ -610,6 +698,10 @@ File cấu hình của mỗi môi trường nên có interface riêng. Người 
 - Union thay cho chuỗi tự do.
 - `Record` bắt buộc khai đủ.
 - Kiểu không bảo vệ bạn khỏi dữ liệu sai lúc chạy.
+@more
+- [TypeScript: Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html): `interface`, `type`, union và kiểu literal
+- [TypeScript: Keyof Type Operator](https://www.typescriptlang.org/docs/handbook/2/keyof-types.html): thêm ví dụ về `keyof`
+- [TypeScript: Utility Types](https://www.typescriptlang.org/docs/handbook/utility-types.html): `Record` và các kiểu tiện ích khác như `Partial`, `Pick`
 
 # L08 | unknown, narrowing và generics | 4 giờ
 @goal
@@ -619,7 +711,7 @@ File cấu hình của mỗi môi trường nên có interface riêng. Người 
 @theory
 **`any` tắt kiểm tra kiểu.** Nó còn lây lan: kết quả lấy từ `any` cũng là `any`. **`unknown`** cũng nhận mọi giá trị, nhưng buộc bạn kiểm tra trước khi dùng.
 
-**Narrowing** là thu hẹp kiểu bằng điều kiện. Sau `if (typeof x === 'string')`, TypeScript biết `x` là string trong khối đó.
+**Narrowing** là thu hẹp kiểu bằng điều kiện. Sau `if (typeof x === 'string')`, TypeScript biết `x` là string trong khối đó. Với object, `'total' in x` kiểm tra xem `x` có thuộc tính `total` không.
 
 **Discriminated union**: mỗi dạng có một trường phân loại chung. Rất hợp để mô tả các bước của một kịch bản.
 
@@ -702,6 +794,10 @@ Một hàm chờ dùng chung thường là generic: `until<T>(read: () => Promis
 - `any` tắt bảo vệ; `unknown` bắt bạn kiểm tra.
 - Trường `kind` giúp TypeScript hiểu từng nhánh.
 - Generic giữ lại thông tin kiểu.
+@more
+- [TypeScript: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html): các cách thu hẹp kiểu, gồm discriminated union
+- [TypeScript: Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html): generic từ dễ đến khó
+- [TypeScript: More on Functions](https://www.typescriptlang.org/docs/handbook/2/functions.html): `unknown`, `void` và cách viết hàm generic tốt
 
 # L09 | Module, file và xử lý lỗi | 4 giờ
 @goal
@@ -718,7 +814,7 @@ Khi nào dùng `try/catch`?
 2. Bạn muốn **thêm thông tin** rồi ném tiếp.
 3. Không làm được hai điều trên thì **đừng bắt**. Để lỗi nổi lên là cách báo cáo tốt nhất.
 
-**`finally`** luôn chạy, dù thành công hay lỗi. Dùng để dọn dẹp: đóng phiên, khôi phục cấu hình.
+**`finally`** chạy dù phần `try` thành công hay lỗi. Nó chỉ bị bỏ qua khi chương trình bị tắt ngang (ví dụ `process.exit()`) hoặc khi `try` treo mãi không xong. Dùng để dọn dẹp: đóng phiên, khôi phục cấu hình.
 @code
 `src/readJson.ts`:
 
@@ -729,23 +825,27 @@ import path from 'node:path';
 export function readJson<T>(file: string): T {
   const full = path.resolve(file);
   if (!fs.existsSync(full)) throw new Error(`Không thấy file: ${full}`);
+  const text = fs.readFileSync(full, 'utf8');
   try {
-    return JSON.parse(fs.readFileSync(full, 'utf8')) as T;
+    return JSON.parse(text) as T;
   } catch (e) {
     throw new Error(`File JSON sai cú pháp: ${full}`, { cause: e });
   }
 }
 ```
 
-- `path.resolve` tạo đường dẫn đầy đủ, chạy được cả trên Windows lẫn Linux.
+- `path.resolve` tạo đường dẫn đầy đủ, tính từ thư mục nơi bạn gõ lệnh, chạy được cả trên Windows lẫn Linux.
+- Trong `try` chỉ có `JSON.parse`. Nếu đọc file bị lỗi (ví dụ không có quyền), thông báo "sai cú pháp" sẽ không xuất hiện nhầm.
 - `cause` giữ lại lỗi gốc, nên bạn vừa có ngữ cảnh vừa có chi tiết.
 
 Dùng ở file khác:
 
 ```ts
-import { readJson } from './readJson';
+import { readJson } from './readJson.ts';
 const users = readJson<{ name: string }[]>('data/users.json');
 ```
+
+Khi chạy bằng `node`, đường dẫn phải có đuôi `.ts`. Trong code do Playwright chạy, bạn được phép bỏ đuôi: `'./readJson'`. Vì vậy bạn sẽ gặp cả hai kiểu viết.
 
 Lớp lỗi riêng giúp phân biệt nguyên nhân:
 
@@ -792,7 +892,7 @@ try {
 ?? `fs.writeFileSync(file, JSON.stringify(data, null, 2))`.
 [A] Tìm trong một dự án thật 3 chỗ `.catch(() => undefined)`. Với mỗi chỗ, kết luận: hợp lý hay đang che lỗi? Nêu lý do.
 @quiz
-Q: Khối nào luôn chạy dù test lỗi hay không?
+Q: Khối nào chạy dù phần `try` có ném lỗi hay không?
 - try
 - catch
 * finally
@@ -805,6 +905,11 @@ Framework tốt phân biệt "sản phẩm sai" (FAIL), "thiếu điều kiện"
 - Một file, một trách nhiệm, chỉ export thứ cần dùng.
 - Chỉ bắt lỗi khi xử lý được hoặc thêm được thông tin.
 - Dọn dẹp luôn nằm trong `finally`.
+@more
+- [MDN: JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules): các kiểu `import` và `export`
+- [MDN: try...catch](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch): thứ tự chạy của `try`, `catch` và `finally`
+- [MDN: Error cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause): cách giữ lỗi gốc khi ném lại
+- [Node.js: File system](https://nodejs.org/docs/latest/api/fs.html): các hàm đọc và ghi file
 
 # L10 | Promise và async/await | 5 giờ
 @goal
@@ -825,7 +930,7 @@ Ba trạng thái: **pending** (đang chờ) → **fulfilled** (xong, có giá tr
 2. Chạy các việc chờ của Promise (microtask).
 3. Chạy `setTimeout` và các sự kiện khác.
 
-Gần như mọi lệnh Playwright chạm tới trình duyệt đều trả về Promise, vì vậy đều cần `await`. Ngoại lệ: tạo locator (`page.getByRole(...)`) chỉ là mô tả, không cần `await`.
+Gần như mọi lệnh Playwright chạm tới trình duyệt đều trả về Promise, vì vậy đều cần `await`. Ngoại lệ: tạo locator (`page.getByRole(...)`) chỉ là mô tả, và `page.url()` trả về giá trị ngay, nên không cần `await`.
 @code
 ```ts run
 console.log('A');
@@ -878,6 +983,8 @@ if (await page.getByText('Error').isVisible()) {
   throw new Error('Có lỗi');
 }
 ```
+
+`tsc` ở chế độ `strict` báo được lỗi trong khối thứ nhất, vì một Promise nằm trong `if`. Nhưng nó **không** báo khi bạn quên `await` trước một hành động như `button.click()`. Cũng cần nhớ: `isVisible()` trả lời ngay theo trạng thái *lúc này* và không chờ. Để kiểm tra kết quả, hãy dùng `await expect(locator).toBeVisible()`; bạn sẽ học ở Phase 2.
 @practice
 [B] Dự đoán trên giấy thứ tự in ra của 6 đoạn code có `setTimeout`, `.then` và `await`, sau đó chạy để kiểm chứng.
 [I] Viết `withTimeout(promise, ms)`: trả về kết quả nếu kịp, ném lỗi nếu quá hạn.
@@ -897,6 +1004,10 @@ Thiếu `await` trước `expect(locator)` là lỗi nguy hiểm: test có thể
 - Promise là kết quả trong tương lai; `await` lấy kết quả đó ra.
 - `async` luôn trả về Promise.
 - Locator không cần `await`; hành động và kiểm tra thì cần.
+@more
+- [MDN: Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises): hướng dẫn về Promise và các lỗi hay gặp
+- [MDN: await](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await): `await` dừng ở đâu và ảnh hưởng tới thứ tự chạy thế nào
+- [Node.js: The Event Loop](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick): các giai đoạn của event loop, cho người muốn hiểu sâu
 
 # L11 | Thứ tự, chạy song song và race condition | 6 giờ
 @goal
@@ -911,6 +1022,8 @@ Thiếu `await` trước `expect(locator)` là lỗi nguy hiểm: test có thể
 | `await` từng dòng, `for...of` | Các bước trên cùng một màn hình |
 | `Promise.all([...])` | Nhiều việc độc lập, cần tất cả thành công |
 | `Promise.allSettled([...])` | Muốn biết kết quả từng việc, kể cả việc lỗi (ví dụ: dọn dẹp) |
+
+`Promise.all` báo lỗi ngay khi có việc đầu tiên bị lỗi, nhưng **không huỷ** các việc còn lại: chúng vẫn chạy tiếp ở phía sau.
 
 **Không** chạy song song nhiều hành động trên cùng một trang. Chỉ có một con trỏ chuột và một ô đang focus.
 
@@ -967,7 +1080,7 @@ async function exists(id: string): Promise<boolean> {
   }
   return cache.get(id)!;
 }
-// Gọi song song 10 lần cùng id => có thể gọi API 10 lần
+// Gọi song song 10 lần cùng id khi cache trống => gọi API 10 lần
 ```
 
 Cách sửa: lưu **Promise** vào cache ngay lập tức, trước khi chờ. Hãy tự viết thử ở phần bài tập.
@@ -977,11 +1090,11 @@ Cách sửa: lưu **Promise** vào cache ngay lập tức, trước khi chờ. H
 [A] Sửa hàm `exists` để 10 lần gọi song song chỉ tạo đúng 1 lần gọi API. Viết kiểm tra chứng minh.
 ?? Đổi kiểu cache thành `Map<string, Promise<boolean>>`. Nghĩ thêm: nếu lần gọi đó bị lỗi thì cache giữ lại cái gì?
 @quiz
-Q: Cần đóng 3 phiên trình duyệt, và muốn phiên nào cũng được thử đóng dù phiên trước lỗi. Dùng gì?
+Q: Cần đóng 3 phiên trình duyệt. Bạn muốn chờ cả ba xử lý xong và biết kết quả từng phiên, kể cả khi có phiên bị lỗi. Dùng gì?
 - Promise.all
 * Promise.allSettled
 - forEach với async
-> `allSettled` chờ tất cả và cho biết từng kết quả. Sau đó hãy kiểm tra và báo các lỗi đã gặp.
+> `allSettled` chờ tất cả và cho biết từng kết quả. `Promise.all` ngừng chờ ở lỗi đầu tiên và chỉ cho bạn thấy lỗi đó. Sau đó hãy kiểm tra và báo các lỗi đã gặp.
 Q: Có nên điền 5 ô input bằng `Promise.all` cho nhanh?
 - Có
 * Không
@@ -992,6 +1105,11 @@ Trong framework nhiều role, fixture mở thêm phiên cho quản lý, admin. N
 - Phụ thuộc nhau thì tuần tự; độc lập thì có thể song song.
 - Không dùng `forEach` với hàm async.
 - Đăng ký chờ sự kiện trước khi hành động.
+@more
+- [MDN: Promise.all()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all): điều gì xảy ra khi một việc bị lỗi
+- [MDN: Promise.allSettled()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled): hình dạng của từng kết quả trả về
+- [MDN: Array.prototype.forEach()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach): vì sao nó không chờ hàm async
+- [Playwright: Events](https://playwright.dev/docs/events): mẫu "lắng nghe trước, hành động sau"
 
 # L12 | Polling, timeout và chờ theo điều kiện | 5 giờ
 @goal
@@ -1045,8 +1163,9 @@ try {
 
 - `read` và `ok` là callback (L04), `T` là generic (L08): mọi thứ đã học ghép lại ở đây.
 - Thông báo lỗi có *chờ gì, bao lâu, thấy gì*. Người đọc hiểu ngay mà không cần chạy lại.
+- Giới hạn cần biết: hàm chỉ xem đồng hồ *giữa* hai lần đọc. Nếu chính `read` bị treo, timeout không bao giờ xảy ra. `withTimeout` ở bài L10 giải quyết phần đó.
 
-Playwright có sẵn công cụ tương đương:
+Playwright có sẵn công cụ tương đương. Mặc định, `expect.poll` chờ tối đa 5 giây và nghỉ 100, 250, 500, rồi 1000 ms giữa các lần đọc:
 
 ```ts
 await expect
@@ -1082,6 +1201,10 @@ Q: Điều kiện nào tốt nhất để biết bảng đã tải xong sau khi 
 - Chờ điều kiện, không chờ thời gian.
 - Hết hạn phải nói rõ: chờ gì, bao lâu, thấy gì.
 - Cảnh giác với điều kiện đúng quá sớm.
+@more
+- [Playwright: Assertions](https://playwright.dev/docs/test-assertions): assertion tự thử lại, `expect.poll` và `expect.toPass`
+- [Playwright: Auto-waiting](https://playwright.dev/docs/actionability): Playwright đã tự chờ những gì trước mỗi hành động
+- [Playwright: page.waitForTimeout](https://playwright.dev/docs/api/class-page#page-wait-for-timeout): lý do chính thức không nên chờ bằng thời gian cố định
 
 # G1 | Mini-project và Gate 1 | Cuối tuần 4 và tuần 6
 @project
@@ -1105,6 +1228,7 @@ Chương trình dòng lệnh đọc file kết quả test và in tổng kết.
 Đóng gói `waitUntil` và `settle` thành một module, kèm ít nhất 5 kiểm tra: đạt ngay, đạt sau vài lần, hết hạn, hàm đọc bị lỗi, giá trị dao động rồi ổn định.
 @gate
 Tự làm, **không dùng AI**, có thể tra tài liệu chính thức.
+- Đạt từ 80/100 trong **bài kiểm tra cuối chặng** (mục cuối của danh mục bài học): có viết code, đồng hồ và chấm điểm tự động.
 - Viết một chương trình 40-60 dòng có kiểu đầy đủ, theo đề chưa từng thấy.
 - Đọc to và giải thích từng dòng của một file helper thật.
 - Tìm 5 lỗi async được cài sẵn trong một đoạn code.

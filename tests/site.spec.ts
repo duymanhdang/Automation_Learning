@@ -33,7 +33,7 @@ test('remembers theme, language and finished lessons', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'dark');
   await expect(page.locator('#lang')).toContainText('EN');
   await expect(page.locator('.finish')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#topbar')).toContainText('1/50');
+  await expect(page.locator('#topbar')).toContainText('1/56');
 });
 
 test('tabs and the lesson list open lessons', async ({ page }) => {
@@ -73,7 +73,7 @@ for (const width of [1440, 390]) {
       await chooseLanguage(page, language);
       const code = language === 'English' ? 'en' : 'vi';
       const ids = await page.evaluate((lang) => Object.keys((window as any).COURSE[lang]), code);
-      expect(ids).toHaveLength(50);
+      expect(ids).toHaveLength(56);
       for (const id of ids) {
         await page.evaluate((hash) => void (location.hash = hash), id.toLowerCase());
         await expect(page.locator('.lesson-head small')).toContainText(id);
@@ -97,6 +97,7 @@ test('roadmap and lesson never scroll sideways', async ({ page }) => {
     for (const [hash, marker] of [
       ['roadmap', '.hero'],
       ['l14', '.lesson-head'],
+      ['e2', '.exam-start'],
     ]) {
       await page.evaluate((value) => void (location.hash = value), hash);
       await expect(page.locator(marker)).toBeVisible();

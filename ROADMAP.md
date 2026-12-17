@@ -19,17 +19,17 @@ Lộ trình từ manual QA tới automation engineer làm việc độc lập. C
 
 **Dành cho:** QA đã biết viết test case và báo bug, chưa cần biết lập trình.
 
-**Thời lượng:** 26 tuần, 9 giờ mỗi tuần, tổng cộng 234 giờ. Đã biết lập trình thì có thể rút ngắn chặng 1.
+**Thời lượng:** 28 tuần, 9 giờ mỗi tuần, tổng cộng 252 giờ. Đã biết lập trình thì có thể rút ngắn chặng 1.
 
 | Chặng | Chủ đề | Tuần | Giờ | Kết quả | Bài trong khoá |
 |---|---|---|---|---|---|
 | 1 | Nền tảng lập trình và Git | 1–6 | 54 | Viết được chương trình nhỏ có xử lý lỗi | L01–L12 |
-| 2 | UI automation cốt lõi | 7–10 | 36 | Bộ test UI ổn định, biết debug | L13–L18 |
-| 3 | Thiết kế test | 11–15 | 45 | Bộ test có cấu trúc, chạy được ở môi trường khác | L19–L27 |
-| 4 | API automation | 16–17 | 18 | Test API và dùng API để chuẩn bị dữ liệu | L28–L30 |
-| 5 | Ứng dụng phức tạp và framework có sẵn | 18–20 | 27 | Đọc, sửa và mở rộng code của người khác | L31–L34 |
-| 6 | Kiến trúc, làm việc nhóm và CI/CD | 21–22 | 18 | Test chạy tự động trong pipeline | L35–L39 |
-| 7 | Capstone | 23–26 | 36 | Framework do chính bạn xây | C1–C5 |
+| 2 | UI automation cốt lõi | 7–11 | 45 | Bộ test UI ổn định, biết debug | L13–L21 |
+| 3 | Thiết kế test | 12–16 | 45 | Bộ test có cấu trúc, chạy được ở môi trường khác | L22–L30 |
+| 4 | API automation | 17–19 | 27 | Test API và dữ liệu, dùng API để chuẩn bị test | L31–L35 |
+| 5 | Ứng dụng phức tạp và framework có sẵn | 20–22 | 27 | Đọc, sửa và mở rộng code của người khác | L36–L39 |
+| 6 | Kiến trúc, làm việc nhóm và CI/CD | 23–24 | 18 | Test chạy tự động trong pipeline | L40–L45 |
+| 7 | Capstone | 25–28 | 36 | Framework do chính bạn xây | C1–C5 |
 
 **Vì sao học theo thứ tự này?** Mỗi chặng giải quyết vấn đề mà chặng trước để lại. Bạn viết test trực tiếp trước, thấy code lặp và khó sửa, rồi mới học Page Object. Học mẫu thiết kế trước khi gặp vấn đề thì chỉ thuộc mà không hiểu.
 
@@ -126,17 +126,20 @@ Mỗi chặng có mục tiêu, nội dung, dự án và **điều kiện qua ch�
 - [ ] File rỗng, file thiếu hoặc dữ liệu sai đều có thông báo rõ ràng.
 - [ ] Làm việc trên branch, commit nhỏ và có ý nghĩa.
 
-### Chặng 2. UI automation cốt lõi (tuần 7–10)
+### Chặng 2. UI automation cốt lõi (tuần 7–11)
 
 **Mục tiêu:** viết test UI ổn định và tự tìm được nguyên nhân khi fail.
 
 | Chủ đề | Cần làm được |
 |---|---|
+| Chọn case và tầng test | Giải thích case nào nên tự động hoá, ở tầng UI, API hay unit |
+| Thiết kế test | Phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái |
 | Test runner và trình duyệt | Cấu hình, chạy một test, chạy theo tên hoặc tag |
 | Locator | Chọn theo thứ tự: vai trò và tên hiển thị → label → test id → CSS → XPath |
 | Hành động và chờ | Chờ theo điều kiện, không dùng thời gian cố định |
 | Assertion | Kiểm tra kết quả nghiệp vụ; biết kiểm tra phủ định đúng cách |
 | Debug | Dùng trace, ảnh, log; khoanh vùng nguyên nhân thay vì đoán |
+| Bug report | Xác nhận lỗi bằng tay, rút gọn bước, viết để dev tái hiện được ngay |
 | Tương tác khó | iframe, tab mới, upload, download, dialog, toast |
 
 **Hai quy tắc chọn locator:** người dùng nhìn thấy gì thì tìm theo cái đó; và locator phải trỏ tới đúng một phần tử.
@@ -149,7 +152,7 @@ Mỗi chặng có mục tiêu, nội dung, dự án và **điều kiện qua ch�
 - [ ] Tìm đúng nguyên nhân của 3 test hỏng do người khác cài lỗi, trong 45 phút.
 - [ ] Cố tình làm sai kỳ vọng thì test phải fail.
 
-### Chặng 3. Thiết kế test (tuần 11–15)
+### Chặng 3. Thiết kế test (tuần 12–16)
 
 **Mục tiêu:** bộ test dễ đọc, dễ sửa, và chạy được ở môi trường khác mà không sửa code test.
 
@@ -184,16 +187,17 @@ Config, data, API client dùng chung cho các tầng trên
 - [ ] Mỗi test chạy riêng được và chạy theo thứ tự bất kỳ.
 - [ ] Không có mật khẩu trong lịch sử Git.
 
-### Chặng 4. API automation (tuần 16–17)
+### Chặng 4. API automation (tuần 17–19)
 
 **Mục tiêu:** test API trực tiếp, và dùng API để chuẩn bị dữ liệu cho test UI.
 
 | Chủ đề | Cần làm được |
 |---|---|
 | HTTP | Phương thức, header, status code, body |
-| Xác thực | Token, cookie, và CSRF với hệ thống yêu cầu |
+| Xác thực và phân quyền | Token, cookie, CSRF; phân biệt 401 và 403; bảng vai trò × hành động |
 | Client có kiểu | Một client dùng chung, lỗi kèm method, URL, status và body |
-| Kiểm tra response | Status, cấu trúc, giá trị, trường hợp lỗi |
+| Kiểm tra response | Status, cấu trúc (schema), giá trị, trường hợp lỗi |
+| SQL | Lọc, nối bảng, gom nhóm; tìm dữ liệu trùng và mồ côi; chỉ đọc |
 | Kết hợp API và UI | Chuẩn bị bằng API, kiểm tra bằng UI, dọn dẹp bằng API |
 | Chặn và giả lập mạng | Thử trạng thái lỗi, rỗng, chậm |
 
@@ -214,7 +218,7 @@ Nguyên tắc tương tự áp dụng cho REST, GraphQL và OData; khác nhau �
 - [ ] Lỗi API hiện đủ thông tin để sửa mà không cần chạy lại.
 - [ ] Giải thích được vì sao mỗi case nằm ở tầng API hay UI.
 
-### Chặng 5. Ứng dụng phức tạp và framework có sẵn (tuần 18–20)
+### Chặng 5. Ứng dụng phức tạp và framework có sẵn (tuần 20–22)
 
 **Mục tiêu:** làm việc được với ứng dụng khó và với code không phải do mình viết. Đây là phần lớn công việc thực tế.
 
@@ -254,7 +258,7 @@ Nguyên tắc tương tự áp dụng cho REST, GraphQL và OData; khác nhau �
 - [ ] Phân loại đúng 5 lỗi mẫu kèm bằng chứng.
 - [ ] Thay đổi của bạn qua được review mà không phá test khác.
 
-### Chặng 6. Kiến trúc, làm việc nhóm và CI/CD (tuần 21–22)
+### Chặng 6. Kiến trúc, làm việc nhóm và CI/CD (tuần 23–24)
 
 **Mục tiêu:** người khác dùng được bộ test của bạn, và nó tự chạy.
 
@@ -284,14 +288,14 @@ Nguyên tắc tương tự áp dụng cho REST, GraphQL và OData; khác nhau �
 
 ## 5. Capstone
 
-**Tuần 23–26.** Xây một bộ regression test từ **thư mục rỗng** cho một tính năng thật hoặc một trang demo, 12–15 case.
+**Tuần 25–28.** Xây một bộ regression test từ **thư mục rỗng** cho một tính năng thật hoặc một trang demo, 12–15 case.
 
 | Tuần | Công việc |
 |---|---|
-| 23 | Chọn phạm vi, thiết kế một trang, dựng nền móng |
-| 24 | Page object và 6 case đầu |
-| 25 | API, dữ liệu, case phủ định |
-| 26 | Báo cáo, CI, tài liệu và bảo vệ |
+| 25 | Chọn phạm vi, thiết kế một trang, dựng nền móng |
+| 26 | Page object và 6 case đầu |
+| 27 | API, dữ liệu, case phủ định |
+| 28 | Báo cáo, CI, tài liệu và bảo vệ |
 
 **Bảng điểm, đạt từ 80/100**
 
@@ -320,9 +324,11 @@ Nguyên tắc tương tự áp dụng cho REST, GraphQL và OData; khác nhau �
 | Thứ 7 | Mini-project | 3 giờ |
 | Chủ nhật | Sửa lỗi và ôn tập | 1,5 giờ |
 
-Hơn một nửa thời gian là tự viết code. Nếu chỉ có 5 giờ mỗi tuần, giữ nguyên tỉ lệ và kéo dài lịch lên khoảng 47 tuần.
+Hơn một nửa thời gian là tự viết code. Nếu chỉ có 5 giờ mỗi tuần, giữ nguyên tỉ lệ và kéo dài lịch lên khoảng 50 tuần.
 
 ## 7. Cách tự đánh giá
+
+Khoá học trong repo có **bài kiểm tra cuối chặng** cho chặng 1–6: 10 câu kiến thức, 2 bài viết code và 2 bài tìm lỗi, có đồng hồ, chấm tự động, đạt từ 80/100. Bài này đo phần tự viết được; nó không thay cho dự án và điều kiện qua chặng.
 
 Chấm từng chủ đề sau khi làm bài tập, và chấm lại sau một tuần:
 
@@ -339,10 +345,10 @@ Cần **từ 3 điểm** cho các chủ đề chính của một chặng trướ
 | Cột mốc | Tuần | Bạn có thể |
 |---|---|---|
 | Người đọc | 6 | Đọc hiểu code của một framework |
-| Người viết test | 10 | Viết và debug test UI |
-| Người thiết kế | 15 | Tổ chức một bộ test |
-| Người bảo trì | 22 | Mở rộng bộ test đang chạy |
-| Người làm chủ | 26 | Xây và bảo vệ framework của mình |
+| Người viết test | 11 | Viết và debug test UI |
+| Người thiết kế | 16 | Tổ chức một bộ test |
+| Người bảo trì | 24 | Mở rộng bộ test đang chạy |
+| Người làm chủ | 28 | Xây và bảo vệ framework của mình |
 
 ## 8. Hướng mở rộng sau lộ trình
 

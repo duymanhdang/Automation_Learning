@@ -1,4 +1,4 @@
-# L19 | Classes and objects | 5 hours
+# L22 | Classes and objects | 5 hours
 @goal
 - Write a class with a constructor, properties and methods.
 - Explain `this`, `private` and `readonly`.
@@ -11,7 +11,7 @@
 | `constructor` | The function that runs when you call `new` |
 | `this` | The object currently in use |
 | `private` | Usable only inside the class; the inside can change freely |
-| `readonly` | Assigned once, never reassigned |
+| `readonly` | Assigned where it is declared or in the constructor, never after that |
 | `get` | A property that is computed when you read it |
 | `static` | Belongs to the class, not to any object |
 
@@ -79,7 +79,18 @@ export class LoginPage {
 }
 ```
 
-Creating locators in the constructor is safe, because a locator is only a description (L14).
+Creating locators in the constructor is safe, because a locator is only a description (L16).
+
+But do not create them next to the declaration:
+
+```ts bad
+export class CartPage {
+  readonly badge = this.page.getByTestId('shopping-cart-badge');   // this.page is still undefined
+  constructor(private readonly page: Page) {}
+}
+```
+
+With a modern `target` (ES2022 or newer), values next to a declaration are computed **before** the constructor stores `page`. TypeScript warns you. Playwright follows the same rule from version 1.65, so the test stops with `Cannot read properties of undefined`. Declare first, assign in the constructor.
 @practice
 [B] Write a class `Timer` with `start()`, `stop()` and a getter `elapsedMs`.
 [I] Write a class `ResultCollector`: add results, count by status, and **do not** let outside code change the original list.
@@ -91,15 +102,20 @@ Q: Does `private` in TypeScript block access at run time?
 * No, it is only checked when you write code
 > It is a rule for developers. JavaScript has `#field` if you need real blocking at run time.
 Q: Why does `setTimeout(cart.total, 100)` fail?
-> The method is detached from the object, so `this` is `undefined`. Write `setTimeout(() => cart.total(), 100)`.
+> The method is detached from the object. The timer calls it with its own `this` (in Node.js, the timer object), which has no `items`. Write `setTimeout(() => cart.total(), 100)`.
 @real
 Every page object, component and API client in a framework is a class that takes `page` or a client in its constructor. When you understand this lesson, you can read the skeleton of almost the whole project.
 @summary
 - Class = shared state + actions.
 - Hide details with `private`.
 - Wrap a method in an arrow function when you pass it around.
+@more
+- [Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html): fields, parameter properties and losing this
+- [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this): how the value of this is decided
+- [Private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements): real privacy at run time with #
+- [TypeScript in Playwright](https://playwright.dev/docs/test-typescript): how class fields follow your tsconfig
 
-# L20 | Page Object Model | 6 hours
+# L23 | Page Object Model | 6 hours
 @goal
 - Point out which part of a project is the test, the page object and the data.
 - Design methods around the user's intent.
@@ -209,8 +225,11 @@ A big form screen can make a page object hundreds of lines long. That is a sign 
 - The test says "what", the page object handles "how".
 - Methods are named by intent and do one job.
 - Business expectations live in the test.
+@more
+- [Page object models](https://playwright.dev/docs/pom): a second complete example of a page object
+- [Best practices](https://playwright.dev/docs/best-practices): what a good test should check
 
-# L21 | Components and reuse | 5 hours
+# L24 | Components and reuse | 5 hours
 @goal
 - Split repeated parts of the UI into components.
 - Explain composition and inheritance, and when to choose each.
@@ -268,7 +287,7 @@ export class OrderPage {
 }
 ```
 
-- The second argument of `expect` is an explanation. It shows in the report when the check fails.
+- The second argument of `expect` is an explanation. It shows in the report, whether the check passes or fails.
 - `toHaveCount(1)`: do not pick at random when there are 0 or 2 rows.
 
 A trap that is really common:
@@ -304,8 +323,11 @@ Enterprise projects have very clear repeated components: value search dialogs, a
 - "Has a" → composition. "Is a" → consider inheritance.
 - A component takes a `root` to limit its scope.
 - A missing required element must raise an error.
+@more
+- [Locators](https://playwright.dev/docs/locators): searching inside another locator and filtering lists
+- [Locator class](https://playwright.dev/docs/api/class-locator): every method a root locator offers
 
-# L22 | Flows and refactoring | 6 hours
+# L25 | Flows and refactoring | 6 hours
 @goal
 - Add a flow layer for journeys that go through many pages.
 - Refactor in small steps without breaking tests.
@@ -372,6 +394,7 @@ Signs that code needs refactoring:
 | A function with parameters `true, false, true` | Use a named object |
 | A function longer than one screen | Split by idea |
 | You must read the body to understand the function name | Rename it |
+| The same business check written in many tests | Write a custom matcher |
 
 ```ts bad
 await submit('order', true, false, true);
@@ -380,6 +403,26 @@ await submit('order', true, false, true);
 ```ts good
 await submit({ type: 'order', confirm: true, saveDraft: false, waitForApproval: true });
 ```
+
+A custom matcher gives a repeated check a business name. `fixtures/expect.ts`:
+
+```ts
+import { expect as base, type Locator } from '@playwright/test';
+
+export const expect = base.extend({
+  async toShowPrice(locator: Locator, amount: number, options?: { timeout?: number }) {
+    const check = this.isNot ? base(locator).not : base(locator);
+    try {
+      await check.toHaveText(`$${amount.toFixed(2)}`, options);   // still retries
+      return { pass: !this.isNot, message: () => '' };
+    } catch (error) {
+      return { pass: this.isNot, message: () => (error as Error).message };
+    }
+  },
+});
+```
+
+Tests import `expect` from this file and write `await expect(price).toShowPrice(29.99)`. A matcher returns `pass` and a `message` for the failure. `this.isNot` is true when the test uses `.not`. Because it calls `toHaveText` inside, it keeps the automatic retry and the clear error.
 @practice
 [B] Write a complete `CheckoutFlow` with your own page objects.
 [I] Refactor a 40-line test into 10 readable lines, with at least 4 small commits, and the test is green after every commit.
@@ -398,8 +441,12 @@ In a system with an approval flow, the flow is where you describe "the customer 
 - Dependencies only go from top to bottom.
 - Refactor: small steps, always green, separate commits.
 - Merge only when the repetition has the same reason.
+@more
+- [Custom matchers](https://playwright.dev/docs/test-assertions#add-custom-matchers-using-expectextend): a longer example with formatted messages
+- [Page object models](https://playwright.dev/docs/pom): moving repeated steps out of tests
+- [Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html): import and export between files
 
-# L23 | Hooks and test independence | 4 hours
+# L26 | Hooks and test independence | 4 hours
 @goal
 - Use `beforeAll`, `beforeEach`, `afterEach` and `afterAll` correctly.
 - Spot tests that depend on order.
@@ -412,7 +459,7 @@ In a system with an approval flow, the flow is where you describe "the customer 
 | `afterEach` | After each test, even when it fails | Clean the data of that test |
 | `afterAll` | When the worker finishes the group | Restore shared configuration |
 
-**Easy mistake:** `beforeAll` runs *once per worker*, not once for the whole run. With many workers, or when a worker is recreated after a test fails, it **runs again**. So the code inside must be correct when run many times (*idempotent*): "make sure the promotion is on", not "switch the promotion on/off".
+**Easy mistake:** `beforeAll` runs *once per worker*, not once for the whole run. When a worker is recreated after a test fails, or when parallel mode spreads the tests of one file over many workers, it **runs again**. So the code inside must be correct when run many times (*idempotent*): "make sure the promotion is on", not "switch the promotion on/off".
 
 **`beforeAll` has no `page` fixture**, because `page` belongs to each test. It has `browser`.
 
@@ -469,6 +516,18 @@ test('create and approve an order', async ({ page }) => {
   await test.step('approve order', () => approveOrder(page, id));
 });
 ```
+
+You will also meet **serial mode**, which tells Playwright that the tests belong together:
+
+```ts bad
+test.describe('checkout', () => {
+  test.describe.configure({ mode: 'serial' });
+  test('fill in the address', async () => { /* ... */ });
+  test('pay', async () => { /* needs the address from the test above */ });
+});
+```
+
+It does not remove the dependency, it only makes it official. When one test fails, all the later ones are skipped, so you learn less from the run. A retry runs the whole group again. Independent tests, or one test with steps, are almost always better.
 @practice
 [B] Move the repeated login into `beforeEach`.
 [I] Print one log line in all 4 hooks. Make a test in the middle fail and explain why `beforeAll` runs one more time.
@@ -480,15 +539,19 @@ Q: A suite has 10 tests and test number 4 fails. How many times can `beforeAll` 
 - 10 times
 > The worker is replaced after a test fails, so `beforeAll` runs again for the remaining tests.
 Q: How do you quickly find tests that depend on order?
-> Run each test alone with `-g`, or turn on `fullyParallel: true` with many workers and see which tests fail.
+> Run each test alone with `-g`, or run in a random order: `npx playwright test --shuffle --fully-parallel` (from version 1.64). Without `--fully-parallel`, only the files are shuffled. The run prints a seed; pass it again, `--shuffle <seed>`, to repeat the same order.
 @real
 On a shared environment, a suite should **check conditions with a read-only action first**. If something is missing, it stops with a clear message, before it changes anything.
 @summary
 - `beforeAll` can run many times: write it idempotent.
 - Each test prepares its own data.
 - If you change shared configuration, you must have a plan to restore it.
+@more
+- [Retries](https://playwright.dev/docs/test-retries): when workers restart, and serial mode
+- [Parallelism](https://playwright.dev/docs/test-parallel): keeping tests independent when they run together
+- [Test class](https://playwright.dev/docs/api/class-test): hooks, steps and configure in detail
 
-# L24 | Fixtures | 6 hours
+# L27 | Fixtures | 6 hours
 @goal
 - Write a fixture with `test.extend`.
 - Explain the part before and after `use()`.
@@ -510,7 +573,7 @@ Every line after `use()` is teardown, and it **still runs when the test fails**.
 | Type | How to declare | Used for |
 |---|---|---|
 | Normal | `app: async ({ page }, use) => {...}` | Page objects, data |
-| Option | `role: ['user', { option: true }]` | Values a test can change |
+| Option | `role: ['user', { option: true }]` | Values that the config or a test can change |
 | Auto | `[fn, { auto: true }]` | Work that always runs: logs, collecting evidence |
 | Worker | `[fn, { scope: 'worker' }]` | Expensive resources shared in one worker |
 @code
@@ -588,6 +651,25 @@ openAs: async ({ browser }, use) => {
 ```
 
 The last loop has a weakness. You will find and fix it in the exercise.
+
+A fixture is also a good home for a shared tool, for example an accessibility scan with axe. Install it with `npm install -D @axe-core/playwright`, then add a fixture of type `() => AxeBuilder`:
+
+```ts
+makeAxe: async ({ page }, use) => {
+  await use(() => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']));
+},
+```
+
+```ts
+test('login page has no automatically detectable accessibility errors', async ({ page, makeAxe }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();   // axe scans what is there now
+  const { violations } = await makeAxe().analyze();
+  expect(violations).toEqual([]);
+});
+```
+
+A tool finds only part of the problems, such as a missing label or weak contrast. Manual checks with a keyboard and a screen reader are still needed.
 @practice
 [B] Write a `loginPage` fixture that already has the login page open.
 [I] Write a `cartWithItems` fixture that takes the number of products through an option and empties the cart during cleanup.
@@ -609,8 +691,11 @@ Thanks to an `app` fixture, a real test can start right at the business step: al
 - Put setup and cleanup next to each other.
 - Option to configure, auto to always run.
 - Teardown must survive errors.
+@more
+- [Fixtures](https://playwright.dev/docs/test-fixtures): options, worker scope and the order of execution
+- [Accessibility testing](https://playwright.dev/docs/accessibility-testing): limiting a scan and handling known issues
 
-# L25 | Environment config and secrets | 4 hours
+# L28 | Environment config and secrets | 4 hours
 @goal
 - Run the same test suite on many environments without changing code.
 - Tell config and secrets apart.
@@ -628,7 +713,7 @@ An **environment variable** is a value the operating system gives to a program. 
 
 **Fail fast**: if config is missing, stop right at the start. Say clearly what is missing and where to fix it. Do not let 50 tests fail together with an "undefined" error.
 
-**Where else can a secret leak?** Logs, screenshots, **traces** (they record the values you type into fields), and chat. Turn trace off at the login step.
+**Where else can a secret leak?** Logs, screenshots, **traces** (they record the values you type into fields), the HTML report, and chat. Turn trace off at the login step. That is not enough: the HTML report names the step `Fill "..."` with the real value. So use a test account only, and limit who can open the report.
 @code
 `.env.example`
 
@@ -646,7 +731,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });   // quiet: no extra log line about the loaded file
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -675,6 +760,8 @@ export function loadEnv() {
 
 export const password = () => required('APP_PASSWORD');   // read only when needed
 ```
+
+`dotenv` does not overwrite a variable that already exists, so a value you pass on the command line or in CI wins over the file. Node.js also has a built-in `process.loadEnvFile()`, but it throws an error when there is no `.env` file.
 
 Pass the secret when you run:
 
@@ -713,8 +800,11 @@ A new person who gets the project should do only 3 things: install, fill in the 
 - Defaults + overrides per environment.
 - Secrets come only from environment variables.
 - Check early, and say clearly how to fix the problem.
+@more
+- [Passing environment variables](https://playwright.dev/docs/test-parameterize#passing-environment-variables): using .env files with Playwright
+- [Environment variables](https://nodejs.org/api/environment_variables.html): how Node.js reads them and .env files
 
-# L26 | Login and many roles | 5 hours
+# L29 | Login and many roles | 5 hours
 @goal
 - Log in once and reuse the session with `storageState`.
 - Configure a setup project.
@@ -731,7 +821,9 @@ test project: new context + load .auth/user.json → already logged in
 **Things to know:**
 - This file is like a key: put it in `.gitignore`.
 - The session **expires**. You need to check this and report it clearly.
-- `sessionStorage` is not saved.
+- `sessionStorage` is not saved. IndexedDB is saved only if you ask: `storageState({ path, indexedDB: true })`. Some login systems keep their token there.
+- A context you open yourself with `browser.newContext()` also receives the `storageState` from the config. For a person who is not logged in, pass an empty state.
+- UI mode does not run the setup project by default. Turn on the `setup` filter and run it by hand when the session has expired.
 - You still need separate tests for the login feature itself.
 
 **Many roles**: one file per role, one context per person.
@@ -782,6 +874,7 @@ Two users in one test:
 
 ```ts
 test('a submitted order shows up for the manager', async ({ browser }) => {
+  test.setTimeout(120_000);   // must be longer than the 60-second wait below
   const customer = await browser.newContext({ storageState: '.auth/customer.json' });
   const manager = await browser.newContext({ storageState: '.auth/manager.json' });
   try {
@@ -812,15 +905,19 @@ Q: All 50 tests fail at the first step, and all are on the login page. What do y
 - Network speed
 > The same symptom in every test usually has one common cause.
 Q: Why turn trace off in the setup project?
-> Trace saves the values you typed, including the password, in readable form.
+> Trace saves the values you typed, including the password, in readable form. The HTML report can still show them in the step names, so protect the report as well (L28).
 @real
 For a system that logs in through SSO, the login page is on another domain and may have several kinds of UI. The login page object must recognize which kind is showing before it acts.
 @summary
 - Log in once, reuse many times.
 - Confirm you are logged in before saving.
 - One context per role.
+@more
+- [Authentication](https://playwright.dev/docs/auth): all the ways to reuse a login
+- [Project dependencies](https://playwright.dev/docs/test-projects#dependencies): how a setup project runs first
+- [403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403): the difference from 401
 
-# L27 | Test data and data-driven tests | 4 hours
+# L30 | Test data and data-driven tests | 4 hours
 @goal
 - Generate many tests from one data table.
 - Write builders and non-duplicate data.
@@ -867,8 +964,7 @@ Builder:
 ```ts run
 interface Order { customer: string; qty: number; note: string; ref: string }
 
-let seq = 0;
-const unique = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++seq}`;
+const unique = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
 const anOrder = (over: Partial<Order> = {}): Order => ({
   customer: 'C001', qty: 1, note: '', ref: unique('QA'), ...over,
@@ -879,6 +975,8 @@ console.log(anOrder().ref !== anOrder().ref);      // => true
 ```
 
 `anOrder({ qty: 0 })` says clearly: this test cares about a quantity of zero.
+
+Why a random value and not a counter or the time? Each worker is a separate process with its own counter, and two workers can ask for a code in the same millisecond.
 
 A scenario with many steps, described as data:
 
@@ -909,8 +1007,12 @@ Before it runs, a suite should verify that the base data exists: store, customer
 - One data table, many independent tests.
 - A builder highlights what matters.
 - Unique data and a plan to clean up.
+@more
+- [Parameterize tests](https://playwright.dev/docs/test-parameterize): tests from a table or a CSV file
+- [Utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html): Partial and similar types for builders
+- [crypto.randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID): creating unique values
 
-# G3 | Mini-project and Gate 3 | End of week 13 and week 15
+# G3 | Mini-project and Gate 3 | End of week 14 and week 16
 @project
 ### Project 1: move the shop test suite to POM
 1. At least 4 page objects and 2 components.
@@ -925,6 +1027,7 @@ Before it runs, a suite should verify that the base data exists: store, customer
 5. A 5-step README: another person can get the project and run it without asking you.
 @gate
 Do it yourself, without AI.
+- Score 80/100 or more on the **end-of-phase test** (last entry of the lesson list): live coding, a timer and automatic grading.
 - Receive a picture of an unfamiliar screen, draw the page objects and components, and defend each boundary.
 - Add a new role and a new environment **without changing any test**.
 - Explain a real fixture: what it sets up, what it hands over, what it cleans up, where it can break.

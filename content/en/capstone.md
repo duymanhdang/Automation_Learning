@@ -1,4 +1,4 @@
-# C1 | Brief and rules | Read before week 23
+# C1 | Brief and rules | Read before week 25
 @project
 ### Brief
 Build a regression test suite for **one business rule** of the application you work on, starting from an **empty folder**. Suggested scope: the "required field" rule, 12-15 cases chosen from your manual test cases.
@@ -27,7 +27,7 @@ If you cannot access your company environment, use the Sauce Demo purchase flow,
 
 **You pass with 80 points or more.**
 
-# C2 | Week 23: design and foundation | 9 hours
+# C2 | Week 25: design and foundation | 9 hours
 @goal
 - Have a design approved before you write any test.
 - Have an empty project that runs and logs in with two roles.
@@ -55,8 +55,8 @@ One page that answers:
 
 ### Step 3: foundation (5 hours)
 - `package.json`, `tsconfig.json` (with `strict` on), ESLint, `.gitignore`, `.env.example`.
-- A module that reads the configuration and reports a clear error when something is missing (L25).
-- A setup project that logs in with two roles (L26).
+- A module that reads the configuration and reports a clear error when something is missing (L28).
+- A setup project that logs in with two roles (L29).
 - One test: open the main page and confirm you are logged in.
 @gate
 **Design review session.** The mentor will ask:
@@ -65,16 +65,16 @@ One page that answers:
 - If the suite stops halfway, what state is the configuration left in?
 - Which case has the highest risk of a false PASS?
 
-# C3 | Week 24: page objects and the first 6 cases | 9 hours
+# C3 | Week 26: page objects and the first 6 cases | 9 hours
 @goal
 - Have a smoke test and 6 stable cases.
 - Someone else can clone the repo and run it.
 @project
 ### Suggested order
 1. Write **one** complete test first, even if the code is not pretty.
-2. Extract a page object from that test (L20).
-3. Write the second test. When you see repetition, extract a component or a flow (L21, L22).
-4. Create a fixture when the preparation repeats (L24).
+2. Extract a page object from that test (L23).
+3. Write the second test. When you see repetition, extract a component or a flow (L24, L25).
+4. Create a fixture when the preparation repeats (L27).
 5. Finish the 6 cases.
 
 Going from real code to abstraction helps you avoid building things nobody needs.
@@ -88,16 +88,16 @@ Going from real code to abstraction helps you avoid building things nobody needs
 @gate
 **Code review 1.** The mentor clones the repo into a new folder and follows the README exactly. If they have to ask you anything, the README is not good enough.
 
-# C4 | Week 25: API, data and negative cases | 9 hours
+# C4 | Week 27: API, data and negative cases | 9 hours
 @goal
 - Prepare and restore the configuration with the API.
 - Reach 12-15 cases, including negative cases that have real value.
 @project
 ### What to do
-1. A typed API client, with errors that carry context (L29).
+1. A typed API client, with errors that carry context (L32).
 2. Check the preconditions in **read-only** mode before you write. If something is missing, report BLOCKED with instructions.
 3. Turn on the needed settings through the API, record the baseline state, and restore it after the run.
-4. Move similar cases to data-driven (L27).
+4. Move similar cases to data-driven (L30).
 5. Negative cases: have a positive control, and have a sign that "processing has finished".
 
 ### Try to break your own tests
@@ -112,13 +112,13 @@ A test that still PASSES after you break it does not protect anything.
 @gate
 **Code review 2 and a bug drill.** The mentor plants 3 bugs: one in a locator, one in a wait, one in the data. You have 60 minutes to find the causes and explain your evidence.
 
-# C5 | Week 26: report, CI and defense | 9 hours
+# C5 | Week 28: report, CI and defense | 9 hours
 @goal
 - An honest report, a working pipeline, and enough documentation.
 - Be able to defend every technical decision.
 @project
 ### Finish up (6 hours)
-1. A report with PASS, FAIL, BLOCKED, INCONCLUSIVE, and every case in scope (L34).
+1. A report with PASS, FAIL, BLOCKED, INCONCLUSIVE, and every case in scope (L39).
 2. Pipeline: type check, lint, smoke. If the runner cannot reach the environment, run the demo-page part and write down clearly how to run the rest.
 3. README: purpose, 5 steps to run, how to add a case, how to handle common errors.
 4. A list of known limits. Being honest here earns extra points.

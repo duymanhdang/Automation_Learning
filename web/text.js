@@ -3,12 +3,12 @@
 /** Data that is the same in both languages, in phase order (the capstone is last). */
 const PHASES = [
   { tab: 'JS/TS & Git', weeks: '1–6', hours: 54 },
-  { tab: 'Playwright', weeks: '7–10', hours: 36 },
-  { tab: 'POM & Fixtures', weeks: '11–15', hours: 45 },
-  { tab: 'API Testing', weeks: '16–17', hours: 18 },
-  { tab: 'SAP UI5', weeks: '18–20', hours: 27 },
-  { tab: 'CI/CD', weeks: '21–22', hours: 18 },
-  { tab: 'Capstone', weeks: '23–26', hours: 36 },
+  { tab: 'Playwright', weeks: '7–11', hours: 45 },
+  { tab: 'POM & Fixtures', weeks: '12–16', hours: 45 },
+  { tab: 'API Testing', weeks: '17–19', hours: 27 },
+  { tab: 'SAP UI5', weeks: '20–22', hours: 27 },
+  { tab: 'CI/CD', weeks: '23–24', hours: 18 },
+  { tab: 'Capstone', weeks: '25–28', hours: 36 },
 ];
 
 /** Official documentation in the footer. The description is TEXT[lang].docs[i]. */
@@ -34,6 +34,8 @@ const TEXT = {
     items: 'mục',
     youBuild: 'Bạn xây',
     lessonList: 'Danh mục bài học',
+    exam: 'kiểm tra',
+    phaseExam: 'Bài kiểm tra cuối chặng',
     previous: 'Bài trước',
     next: 'Bài tiếp theo',
     markFinished: 'Đánh dấu đã làm xong',
@@ -49,8 +51,8 @@ const TEXT = {
     loadError: 'Không tải được nội dung. Hãy tải lại trang.',
     headline: 'Từ QA thành Automation Engineer độc lập',
     intro:
-      'Học Playwright, TypeScript và POM theo từng chặng. Mỗi chặng có một dự án, và cuối cùng là một framework do chính bạn viết.',
-    facts: ['26 tuần', '39 bài học', '9 giờ mỗi tuần'],
+      'Học Playwright, TypeScript và POM theo từng chặng. Mỗi chặng có một dự án và một bài kiểm tra chấm điểm tự động. Cuối cùng là một framework do chính bạn viết.',
+    facts: ['28 tuần', '45 bài học', '9 giờ mỗi tuần'],
 
     phasesTitle: 'Sáu chặng và một capstone',
     phases: [
@@ -61,7 +63,7 @@ const TEXT = {
       },
       {
         title: 'Playwright cốt lõi',
-        topics: ['Locator, hành động', 'Auto-wait', 'Assertion', 'Debug bằng trace'],
+        topics: ['Chọn và thiết kế case', 'Locator, auto-wait', 'Assertion', 'Debug, bug report'],
         output: 'Bộ 12 test UI cho cửa hàng',
       },
       {
@@ -71,7 +73,7 @@ const TEXT = {
       },
       {
         title: 'API automation',
-        topics: ['HTTP request', 'Client có kiểu', 'OData và CSRF', 'Kết hợp API + UI'],
+        topics: ['HTTP, client có kiểu', 'Schema, xác thực', 'SQL cho QA', 'Kết hợp API + UI'],
         output: 'Bộ test Booking API',
       },
       {
@@ -81,7 +83,7 @@ const TEXT = {
       },
       {
         title: 'Kiến trúc và CI',
-        topics: ['Phân tầng, tái sử dụng', 'Review code', 'Merge request', 'GitLab CI'],
+        topics: ['Phân tầng, tái sử dụng', 'Review code', 'Merge request', 'GitLab CI, GitHub Actions'],
         output: 'Pipeline hoàn chỉnh',
       },
       {
@@ -142,6 +144,8 @@ const TEXT = {
     items: 'items',
     youBuild: 'You build',
     lessonList: 'Lesson list',
+    exam: 'test',
+    phaseExam: 'End-of-phase test',
     previous: 'Previous',
     next: 'Next lesson',
     markFinished: 'Mark as finished',
@@ -157,8 +161,8 @@ const TEXT = {
     loadError: 'The content could not be loaded. Please reload the page.',
     headline: 'From QA to independent automation engineer',
     intro:
-      'Learn Playwright, TypeScript and POM one phase at a time. Every phase has a project, and the last one is a framework you write yourself.',
-    facts: ['26 weeks', '39 lessons', '9 hours a week'],
+      'Learn Playwright, TypeScript and POM one phase at a time. Every phase has a project and a test that is graded automatically. At the end you write your own framework.',
+    facts: ['28 weeks', '45 lessons', '9 hours a week'],
 
     phasesTitle: 'Six phases and a capstone',
     phases: [
@@ -169,7 +173,7 @@ const TEXT = {
       },
       {
         title: 'Playwright core',
-        topics: ['Locators, actions', 'Auto-wait', 'Assertions', 'Trace debugging'],
+        topics: ['Choosing, designing cases', 'Locators, auto-wait', 'Assertions', 'Debugging, bug reports'],
         output: '12-test shop UI suite',
       },
       {
@@ -179,7 +183,7 @@ const TEXT = {
       },
       {
         title: 'API automation',
-        topics: ['HTTP requests', 'Typed client', 'OData and CSRF', 'API + UI tests'],
+        topics: ['HTTP, typed client', 'Schema, auth', 'SQL for QA', 'API + UI tests'],
         output: 'Booking API suite',
       },
       {
@@ -189,7 +193,7 @@ const TEXT = {
       },
       {
         title: 'Architecture and CI',
-        topics: ['Layers, reuse', 'Code review', 'Merge requests', 'GitLab CI'],
+        topics: ['Layers, reuse', 'Code review', 'Merge requests', 'GitLab CI, GitHub Actions'],
         output: 'Complete pipeline',
       },
       {

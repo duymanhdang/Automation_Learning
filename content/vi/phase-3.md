@@ -1,4 +1,4 @@
-# L19 | Class và đối tượng | 5 giờ
+# L22 | Class và đối tượng | 5 giờ
 @goal
 - Viết class có constructor, thuộc tính và phương thức.
 - Giải thích `this`, `private`, `readonly`.
@@ -11,7 +11,7 @@
 | `constructor` | Hàm chạy khi gọi `new` |
 | `this` | Object đang được dùng |
 | `private` | Chỉ dùng được trong class; phần bên trong có thể đổi tự do |
-| `readonly` | Gán một lần, không gán lại |
+| `readonly` | Chỉ gán lúc khai báo hoặc trong constructor, sau đó không gán lại |
 | `get` | Thuộc tính được tính khi đọc |
 | `static` | Thuộc về class, không thuộc object nào |
 
@@ -79,7 +79,18 @@ export class LoginPage {
 }
 ```
 
-Tạo locator trong constructor là an toàn, vì locator chỉ là mô tả (L14).
+Tạo locator trong constructor là an toàn, vì locator chỉ là mô tả (L16).
+
+Nhưng đừng tạo ngay tại dòng khai báo:
+
+```ts bad
+export class CartPage {
+  readonly badge = this.page.getByTestId('shopping-cart-badge');   // this.page vẫn đang là undefined
+  constructor(private readonly page: Page) {}
+}
+```
+
+Với `target` mới (ES2022 trở lên), giá trị viết ngay tại dòng khai báo được tính **trước khi** constructor lưu `page`. TypeScript sẽ cảnh báo. Playwright theo đúng quy tắc này từ bản 1.65, nên test dừng với lỗi `Cannot read properties of undefined`. Hãy khai báo trước, rồi gán trong constructor.
 @practice
 [B] Viết class `Timer` có `start()`, `stop()` và getter `elapsedMs`.
 [I] Viết class `ResultCollector`: thêm kết quả, đếm theo trạng thái, và **không** cho bên ngoài sửa danh sách gốc.
@@ -91,15 +102,20 @@ Q: `private` trong TypeScript có chặn truy cập lúc chạy không?
 * Không, chỉ được kiểm tra khi viết code
 > Nó là luật cho lập trình viên. JavaScript có `#field` nếu cần chặn thật khi chạy.
 Q: Vì sao `setTimeout(cart.total, 100)` bị lỗi?
-> Phương thức bị tách khỏi object nên `this` là `undefined`. Viết `setTimeout(() => cart.total(), 100)`.
+> Phương thức bị tách khỏi object. Bộ hẹn giờ gọi nó với `this` của riêng mình (trong Node.js là object timer), và object đó không có `items`. Viết `setTimeout(() => cart.total(), 100)`.
 @real
 Mọi page object, component, API client trong framework đều là class nhận `page` hoặc client ở constructor. Hiểu bài này là bạn đọc được phần khung của gần như toàn bộ dự án.
 @summary
 - Class = trạng thái chung + các hành động.
 - Giấu chi tiết bằng `private`.
 - Bọc phương thức bằng arrow function khi truyền đi.
+@more
+- [Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html): field, parameter property và mất this
+- [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this): giá trị của this được quyết định thế nào
+- [Private elements](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements): che giấu thật lúc chạy bằng dấu #
+- [TypeScript in Playwright](https://playwright.dev/docs/test-typescript): class field theo tsconfig của bạn ra sao
 
-# L20 | Page Object Model | 6 giờ
+# L23 | Page Object Model | 6 giờ
 @goal
 - Chỉ ra trong một dự án đâu là test, page object, dữ liệu.
 - Thiết kế phương thức theo ý định của người dùng.
@@ -209,8 +225,11 @@ Một màn hình form lớn có thể khiến page object dài hàng trăm dòng
 - Test nói "cái gì", page object lo "thế nào".
 - Phương thức mang tên ý định, làm một việc.
 - Kỳ vọng nghiệp vụ nằm trong test.
+@more
+- [Page object models](https://playwright.dev/docs/pom): thêm một ví dụ page object hoàn chỉnh
+- [Best practices](https://playwright.dev/docs/best-practices): một test tốt nên kiểm tra điều gì
 
-# L21 | Component và tái sử dụng | 5 giờ
+# L24 | Component và tái sử dụng | 5 giờ
 @goal
 - Tách phần giao diện lặp lại thành component.
 - Giải thích composition và inheritance, và khi nào chọn cái nào.
@@ -268,7 +287,7 @@ export class OrderPage {
 }
 ```
 
-- Tham số thứ hai của `expect` là lời giải thích, hiện trong báo cáo khi fail.
+- Tham số thứ hai của `expect` là lời giải thích, hiện trong báo cáo dù kiểm tra PASS hay FAIL.
 - `toHaveCount(1)`: không chọn bừa khi có 0 hoặc 2 dòng.
 
 Một cạm bẫy thật hay gặp:
@@ -304,8 +323,11 @@ Các dự án doanh nghiệp có những component lặp lại rất rõ: hộp 
 - "Có một" → composition. "Là một" → cân nhắc kế thừa.
 - Component nhận `root` để giới hạn phạm vi.
 - Thiếu phần tử bắt buộc thì phải báo lỗi.
+@more
+- [Locators](https://playwright.dev/docs/locators): tìm bên trong locator khác và lọc danh sách
+- [Locator class](https://playwright.dev/docs/api/class-locator): mọi phương thức mà locator root có
 
-# L22 | Flow và refactoring | 6 giờ
+# L25 | Flow và refactoring | 6 giờ
 @goal
 - Tách tầng flow cho các luồng đi qua nhiều trang.
 - Refactor từng bước nhỏ mà không làm hỏng test.
@@ -372,6 +394,7 @@ Dấu hiệu code cần refactor:
 | Hàm có tham số `true, false, true` | Dùng object có tên |
 | Hàm dài hơn một màn hình | Tách theo từng ý |
 | Phải đọc phần thân mới hiểu tên hàm | Đổi tên |
+| Cùng một kiểm tra nghiệp vụ lặp lại ở nhiều test | Viết matcher riêng |
 
 ```ts bad
 await submit('order', true, false, true);
@@ -380,6 +403,26 @@ await submit('order', true, false, true);
 ```ts good
 await submit({ type: 'order', confirm: true, saveDraft: false, waitForApproval: true });
 ```
+
+Matcher riêng cho phép bạn đặt tên nghiệp vụ cho một kiểm tra hay lặp lại. `fixtures/expect.ts`:
+
+```ts
+import { expect as base, type Locator } from '@playwright/test';
+
+export const expect = base.extend({
+  async toShowPrice(locator: Locator, amount: number, options?: { timeout?: number }) {
+    const check = this.isNot ? base(locator).not : base(locator);
+    try {
+      await check.toHaveText(`$${amount.toFixed(2)}`, options);   // vẫn tự thử lại
+      return { pass: !this.isNot, message: () => '' };
+    } catch (error) {
+      return { pass: this.isNot, message: () => (error as Error).message };
+    }
+  },
+});
+```
+
+Test import `expect` từ file này và viết `await expect(price).toShowPrice(29.99)`. Matcher trả về `pass` và `message` để báo khi fail. `this.isNot` là true khi test dùng `.not`. Vì bên trong gọi `toHaveText`, nó vẫn tự thử lại và báo lỗi rõ ràng.
 @practice
 [B] Viết `CheckoutFlow` hoàn chỉnh với các page object của bạn.
 [I] Refactor một test 40 dòng thành 10 dòng dễ đọc, với ít nhất 4 commit nhỏ, test luôn xanh sau mỗi commit.
@@ -398,8 +441,12 @@ Với hệ thống có luồng duyệt, flow là nơi mô tả "khách gửi đ�
 - Phụ thuộc chỉ đi từ trên xuống.
 - Refactor: bước nhỏ, luôn xanh, commit riêng.
 - Gộp khi lặp lại vì cùng một lý do.
+@more
+- [Custom matchers](https://playwright.dev/docs/test-assertions#add-custom-matchers-using-expectextend): ví dụ dài hơn, có thông báo được định dạng
+- [Page object models](https://playwright.dev/docs/pom): đưa các bước lặp lại ra khỏi test
+- [Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html): import và export giữa các file
 
-# L23 | Hook và tính độc lập của test | 4 giờ
+# L26 | Hook và tính độc lập của test | 4 giờ
 @goal
 - Dùng đúng `beforeAll`, `beforeEach`, `afterEach`, `afterAll`.
 - Nhận ra test phụ thuộc thứ tự.
@@ -412,7 +459,7 @@ Với hệ thống có luồng duyệt, flow là nơi mô tả "khách gửi đ�
 | `afterEach` | Sau mỗi test, kể cả khi fail | Dọn dữ liệu của test đó |
 | `afterAll` | Khi worker kết thúc nhóm | Khôi phục cấu hình chung |
 
-**Điểm dễ sai:** `beforeAll` chạy *một lần cho mỗi worker*, không phải một lần cho cả lượt chạy. Nhiều worker, hoặc worker được tạo lại sau khi một test fail, sẽ khiến nó **chạy lại**. Vì vậy code trong đó phải chạy nhiều lần vẫn đúng (*idempotent*): "bảo đảm khuyến mãi đang bật", không phải "bật/tắt khuyến mãi".
+**Điểm dễ sai:** `beforeAll` chạy *một lần cho mỗi worker*, không phải một lần cho cả lượt chạy. Khi worker được tạo lại sau một test fail, hoặc khi chế độ song song chia các test của một file cho nhiều worker, nó sẽ **chạy lại**. Vì vậy code trong đó phải chạy nhiều lần vẫn đúng (*idempotent*): "bảo đảm khuyến mãi đang bật", không phải "bật/tắt khuyến mãi".
 
 **`beforeAll` không có fixture `page`**, vì `page` thuộc về từng test. Nó có `browser`.
 
@@ -469,6 +516,18 @@ test('tạo và duyệt đơn', async ({ page }) => {
   await test.step('duyệt đơn', () => approveOrder(page, id));
 });
 ```
+
+Bạn cũng sẽ gặp **serial mode**, cách báo cho Playwright rằng các test này đi liền nhau:
+
+```ts bad
+test.describe('thanh toán', () => {
+  test.describe.configure({ mode: 'serial' });
+  test('điền địa chỉ', async () => { /* ... */ });
+  test('trả tiền', async () => { /* cần địa chỉ từ test phía trên */ });
+});
+```
+
+Nó không xoá bỏ sự phụ thuộc, chỉ thừa nhận sự phụ thuộc đó. Khi một test fail, mọi test phía sau bị bỏ qua, nên lượt chạy cho bạn ít thông tin hơn. Mỗi lần thử lại phải chạy lại cả nhóm. Các test độc lập, hoặc một test chia bước, gần như luôn tốt hơn.
 @practice
 [B] Chuyển phần đăng nhập lặp lại sang `beforeEach`.
 [I] In một dòng log trong cả 4 hook. Cho một test ở giữa fail và giải thích vì sao `beforeAll` chạy thêm lần nữa.
@@ -480,15 +539,19 @@ Q: Suite có 10 test, test số 4 fail. `beforeAll` có thể chạy mấy lần
 - 10 lần
 > Worker bị thay sau khi test fail, nên `beforeAll` chạy lại cho các test còn lại.
 Q: Làm sao phát hiện nhanh test phụ thuộc thứ tự?
-> Chạy riêng từng test bằng `-g`, hoặc bật `fullyParallel: true` với nhiều worker rồi xem test nào fail.
+> Chạy riêng từng test bằng `-g`, hoặc chạy theo thứ tự ngẫu nhiên: `npx playwright test --shuffle --fully-parallel` (từ bản 1.64). Thiếu `--fully-parallel` thì chỉ thứ tự các file bị xáo trộn. Lượt chạy in ra một số seed; truyền lại số đó, `--shuffle <seed>`, để lặp lại đúng thứ tự cũ.
 @real
 Trên môi trường dùng chung, suite nên **kiểm tra điều kiện bằng thao tác chỉ đọc trước**. Nếu thiếu, nó dừng với thông báo rõ ràng, trước khi sửa bất cứ thứ gì.
 @summary
 - `beforeAll` có thể chạy nhiều lần: hãy viết idempotent.
 - Mỗi test tự chuẩn bị dữ liệu của nó.
 - Đã đổi cấu hình chung thì phải có kế hoạch khôi phục.
+@more
+- [Retries](https://playwright.dev/docs/test-retries): khi nào worker khởi động lại, và serial mode
+- [Parallelism](https://playwright.dev/docs/test-parallel): giữ test độc lập khi chạy cùng lúc
+- [Test class](https://playwright.dev/docs/api/class-test): chi tiết về hook, step và configure
 
-# L24 | Fixture | 6 giờ
+# L27 | Fixture | 6 giờ
 @goal
 - Viết fixture bằng `test.extend`.
 - Giải thích phần trước và sau `use()`.
@@ -510,7 +573,7 @@ Mọi dòng sau `use()` là teardown, và **vẫn chạy khi test fail**.
 | Loại | Cách khai | Dùng cho |
 |---|---|---|
 | Thường | `app: async ({ page }, use) => {...}` | Page object, dữ liệu |
-| Option | `role: ['user', { option: true }]` | Giá trị test có thể đổi |
+| Option | `role: ['user', { option: true }]` | Giá trị mà config hoặc test có thể đổi |
 | Auto | `[fn, { auto: true }]` | Việc luôn chạy: log, thu bằng chứng |
 | Worker | `[fn, { scope: 'worker' }]` | Tài nguyên đắt, dùng chung một worker |
 @code
@@ -588,6 +651,25 @@ openAs: async ({ browser }, use) => {
 ```
 
 Vòng lặp cuối có một điểm yếu. Bạn sẽ tìm và sửa nó trong bài tập.
+
+Fixture cũng là chỗ tốt để đặt công cụ dùng chung, ví dụ quét accessibility (khả năng tiếp cận) bằng axe. Cài bằng `npm install -D @axe-core/playwright`, rồi thêm một fixture kiểu `() => AxeBuilder`:
+
+```ts
+makeAxe: async ({ page }, use) => {
+  await use(() => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']));
+},
+```
+
+```ts
+test('trang đăng nhập không có lỗi accessibility mà máy phát hiện được', async ({ page, makeAxe }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();   // axe chỉ quét những gì đang có
+  const { violations } = await makeAxe().analyze();
+  expect(violations).toEqual([]);
+});
+```
+
+Công cụ chỉ tìm được một phần vấn đề, như ô nhập thiếu nhãn hoặc độ tương phản thấp. Vẫn cần kiểm tra thủ công bằng bàn phím và trình đọc màn hình.
 @practice
 [B] Viết fixture `loginPage` đã mở sẵn trang đăng nhập.
 [I] Viết fixture `cartWithItems`, nhận số sản phẩm qua option và xoá giỏ hàng khi dọn dẹp.
@@ -609,8 +691,11 @@ Nhờ fixture `app`, một test thật có thể bắt đầu ngay ở bước n
 - Chuẩn bị và dọn dẹp đặt cạnh nhau.
 - Option để cấu hình, auto để luôn chạy.
 - Teardown phải chịu được lỗi.
+@more
+- [Fixtures](https://playwright.dev/docs/test-fixtures): option, worker scope và thứ tự chạy
+- [Accessibility testing](https://playwright.dev/docs/accessibility-testing): giới hạn vùng quét và xử lý lỗi đã biết
 
-# L25 | Cấu hình môi trường và secret | 4 giờ
+# L28 | Cấu hình môi trường và secret | 4 giờ
 @goal
 - Chạy cùng bộ test trên nhiều môi trường mà không sửa code.
 - Phân biệt cấu hình và secret.
@@ -628,7 +713,7 @@ Nhờ fixture `app`, một test thật có thể bắt đầu ngay ở bước n
 
 **Fail fast**: thiếu cấu hình thì dừng ngay đầu, nói rõ thiếu gì và sửa ở đâu. Đừng để 50 test cùng fail với lỗi "undefined".
 
-**Secret còn lộ qua đường nào?** Log, ảnh chụp màn hình, **trace** (ghi lại cả giá trị điền vào ô), và chat. Hãy tắt trace ở bước đăng nhập.
+**Secret còn lộ qua đường nào?** Log, ảnh chụp màn hình, **trace** (ghi lại cả giá trị điền vào ô), báo cáo HTML, và chat. Hãy tắt trace ở bước đăng nhập. Như vậy vẫn chưa đủ: báo cáo HTML đặt tên bước là `Fill "..."` kèm giá trị thật. Vì vậy chỉ dùng tài khoản test, và giới hạn người mở được báo cáo.
 @code
 `.env.example`
 
@@ -646,7 +731,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });   // quiet: không in thêm dòng log về file đã nạp
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -675,6 +760,8 @@ export function loadEnv() {
 
 export const password = () => required('APP_PASSWORD');   // chỉ đọc khi cần
 ```
+
+`dotenv` không ghi đè biến đã có sẵn, nên giá trị bạn truyền trên dòng lệnh hoặc trong CI được ưu tiên hơn file. Node.js cũng có sẵn `process.loadEnvFile()`, nhưng hàm này báo lỗi khi không có file `.env`.
 
 Truyền secret khi chạy:
 
@@ -713,8 +800,11 @@ Một người mới lấy dự án về chỉ nên làm 3 việc: cài đặt, 
 - Mặc định + ghi đè theo môi trường.
 - Secret chỉ đến từ biến môi trường.
 - Kiểm tra sớm, thông báo chỉ rõ cách sửa.
+@more
+- [Passing environment variables](https://playwright.dev/docs/test-parameterize#passing-environment-variables): dùng file .env với Playwright
+- [Environment variables](https://nodejs.org/api/environment_variables.html): Node.js đọc biến môi trường và file .env thế nào
 
-# L26 | Đăng nhập và nhiều vai trò | 5 giờ
+# L29 | Đăng nhập và nhiều vai trò | 5 giờ
 @goal
 - Đăng nhập một lần và dùng lại phiên bằng `storageState`.
 - Cấu hình setup project.
@@ -731,7 +821,9 @@ test project: context mới + nạp .auth/user.json → đã đăng nhập
 **Cần biết:**
 - File này tương đương một chìa khoá: đặt trong `.gitignore`.
 - Phiên **hết hạn**. Cần kiểm tra và báo rõ.
-- `sessionStorage` không được lưu.
+- `sessionStorage` không được lưu. IndexedDB chỉ được lưu khi bạn yêu cầu: `storageState({ path, indexedDB: true })`. Một số hệ thống đăng nhập giữ token ở đó.
+- Context bạn tự mở bằng `browser.newContext()` cũng nhận `storageState` từ config. Muốn có người dùng chưa đăng nhập, hãy truyền trạng thái rỗng.
+- UI mode mặc định không chạy setup project. Khi phiên hết hạn, hãy bật bộ lọc `setup` và tự chạy nó.
 - Vẫn phải có test riêng cho chính chức năng đăng nhập.
 
 **Nhiều vai trò**: mỗi vai trò một file, mỗi người một context.
@@ -782,6 +874,7 @@ Hai người dùng trong một test:
 
 ```ts
 test('đơn gửi đi hiện ra ở người duyệt', async ({ browser }) => {
+  test.setTimeout(120_000);   // phải dài hơn lần chờ 60 giây bên dưới
   const customer = await browser.newContext({ storageState: '.auth/customer.json' });
   const manager = await browser.newContext({ storageState: '.auth/manager.json' });
   try {
@@ -812,15 +905,19 @@ Q: Toàn bộ 50 test fail ở bước đầu, đều đang ở trang đăng nh�
 - Tốc độ mạng
 > Cùng một triệu chứng ở mọi test thường có một nguyên nhân chung.
 Q: Vì sao tắt trace ở setup project?
-> Trace lưu giá trị đã điền, gồm cả mật khẩu, ở dạng đọc được.
+> Trace lưu giá trị đã điền, gồm cả mật khẩu, ở dạng đọc được. Báo cáo HTML vẫn có thể hiện chúng trong tên bước, nên cũng phải bảo vệ báo cáo (L28).
 @real
 Với hệ thống đăng nhập qua SSO, trang đăng nhập nằm ở tên miền khác và có thể có nhiều kiểu giao diện. Page object đăng nhập phải nhận diện đúng kiểu đang hiện ra rồi mới thao tác.
 @summary
 - Đăng nhập một lần, dùng lại nhiều lần.
 - Xác nhận đã đăng nhập trước khi lưu.
 - Mỗi vai trò một context.
+@more
+- [Authentication](https://playwright.dev/docs/auth): mọi cách dùng lại phiên đăng nhập
+- [Project dependencies](https://playwright.dev/docs/test-projects#dependencies): setup project chạy trước như thế nào
+- [403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403): khác với mã 401 ở điểm nào
 
-# L27 | Dữ liệu test và data-driven | 4 giờ
+# L30 | Dữ liệu test và data-driven | 4 giờ
 @goal
 - Sinh nhiều test từ một bảng dữ liệu.
 - Viết builder và dữ liệu không trùng.
@@ -867,8 +964,7 @@ Builder:
 ```ts run
 interface Order { customer: string; qty: number; note: string; ref: string }
 
-let seq = 0;
-const unique = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++seq}`;
+const unique = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
 const anOrder = (over: Partial<Order> = {}): Order => ({
   customer: 'C001', qty: 1, note: '', ref: unique('QA'), ...over,
@@ -879,6 +975,8 @@ console.log(anOrder().ref !== anOrder().ref);      // => true
 ```
 
 `anOrder({ qty: 0 })` nói rõ: test này quan tâm tới số lượng bằng 0.
+
+Vì sao dùng giá trị ngẫu nhiên mà không dùng bộ đếm hay thời gian? Mỗi worker là một tiến trình riêng với bộ đếm riêng, và hai worker có thể cùng xin mã trong một mili giây.
 
 Kịch bản có nhiều bước, mô tả bằng dữ liệu:
 
@@ -909,8 +1007,12 @@ Trước khi chạy, suite nên xác minh dữ liệu nền có tồn tại: c�
 - Một bảng dữ liệu, nhiều test độc lập.
 - Builder làm nổi bật điều quan trọng.
 - Dữ liệu duy nhất và có kế hoạch dọn.
+@more
+- [Parameterize tests](https://playwright.dev/docs/test-parameterize): sinh test từ bảng hoặc file CSV
+- [Utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html): Partial và các kiểu tương tự cho builder
+- [crypto.randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID): tạo giá trị duy nhất
 
-# G3 | Mini-project và Gate 3 | Cuối tuần 13 và tuần 15
+# G3 | Mini-project và Gate 3 | Cuối tuần 14 và tuần 16
 @project
 ### Dự án 1: chuyển bộ test cửa hàng sang POM
 1. Ít nhất 4 page object và 2 component.
@@ -925,6 +1027,7 @@ Trước khi chạy, suite nên xác minh dữ liệu nền có tồn tại: c�
 5. README 5 bước: người khác lấy về chạy được mà không hỏi bạn.
 @gate
 Tự làm, không dùng AI.
+- Đạt từ 80/100 trong **bài kiểm tra cuối chặng** (mục cuối của danh mục bài học): có viết code, đồng hồ và chấm điểm tự động.
 - Nhận ảnh một màn hình lạ, vẽ các page object và component, bảo vệ từng ranh giới.
 - Thêm một vai trò và một môi trường mới mà **không sửa test nào**.
 - Giải thích một fixture thật: chuẩn bị gì, giao gì, dọn gì, hỏng ở đâu.

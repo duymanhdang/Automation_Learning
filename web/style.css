@@ -986,6 +986,189 @@ summary {
   border-color: var(--ok);
   color: var(--ok);
 }
+
+/* Exams */
+.side-exam u {
+  color: var(--phase-text);
+}
+#exam h3 {
+  margin: 26px 0 10px;
+  font-size: 20px;
+  color: var(--phase-text);
+}
+#exam h4 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+#exam small {
+  font-weight: 500;
+  color: var(--muted);
+}
+#exam code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--code);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.exam-main,
+.exam-buttons button,
+.exam-lesson {
+  padding: 9px 18px;
+  border: 1px solid var(--phase);
+  border-radius: 9px;
+  background: var(--phase);
+  color: #fff;
+  font-weight: 600;
+}
+.exam-buttons .quiet,
+.exam-lesson {
+  background: transparent;
+  color: var(--phase-text);
+}
+.exam-lesson {
+  margin: 0 8px 8px 0;
+  text-align: left;
+}
+.exam-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.exam-clock {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.exam-clock.low,
+.fail-text {
+  color: var(--bad);
+}
+.pass-text {
+  color: var(--ok);
+}
+.exam-question,
+.exam-task {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.exam-question legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.exam-option {
+  clear: both;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 4px;
+  cursor: pointer;
+}
+.exam-option input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 4px 0 0;
+  accent-color: var(--phase);
+}
+.exam-app {
+  width: 100%;
+  height: 420px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.exam-grading + .exam-app {
+  opacity: 0;
+  pointer-events: none;
+}
+.exam-task textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code);
+  color: var(--text);
+  font:
+    14px/1.55 'JetBrains Mono',
+    monospace;
+  tab-size: 2;
+  resize: vertical;
+}
+.exam-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.exam-buttons span,
+.exam-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+.exam-output ul,
+details.exam-task ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-task :is(.pass, .fail) {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ok-tint);
+}
+.exam-task .pass > b {
+  color: var(--ok);
+}
+.exam-task .fail {
+  background: var(--bad-tint);
+}
+.exam-task .fail > b {
+  color: var(--bad);
+}
+.exam-task pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exam-result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bad-tint);
+  color: var(--bad);
+  font-weight: 600;
+}
+.exam-result.pass {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.exam-result strong {
+  flex: none;
+  font-size: 30px;
+}
 @media (max-width: 1240px) {
   html {
     scroll-padding-top: 140px;

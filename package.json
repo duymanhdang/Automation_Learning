@@ -1,22 +1,25 @@
 {
   "name": "automation-qa-roadmap",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "A bilingual (Vietnamese / English) self-study course: from manual QA to automation engineer.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check-lessons.mjs",
     "test": "npm run build && npm run check && playwright test",
-    "format": "prettier --write web scripts tests playwright.config.ts"
+    "format": "prettier --write web exams scripts tests playwright.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@types/node": "^22.10.0",
+    "esbuild": "^0.28.2",
+    "js-yaml": "^5.6.0",
     "prettier": "^3.4.2",
-    "typescript": "^5.7.2"
+    "sucrase": "^3.35.1",
+    "typescript": "^6.0.3"
   }
 }

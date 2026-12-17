@@ -1,6 +1,7 @@
 // Builds docs/ (index.html + one content file per language) from content/ and web/.
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildExams } from './exams.mjs';
 import { LANGUAGES, ROOT, readLessons } from './course.mjs';
 import { renderLesson } from './render.mjs';
 
@@ -39,5 +40,7 @@ const page = web('index.html')
   .replace('/* @script */', () => `const LESSONS = ${toScript(index)};\n${script}`);
 fs.writeFileSync(path.join(OUT, 'index.html'), page);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+
+fs.writeFileSync(path.join(OUT, 'exams.js'), await buildExams({ lessonIds: Object.keys(index) }));
 
 console.log(`Built ${Object.keys(index).length} lessons into docs/`);

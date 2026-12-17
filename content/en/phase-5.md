@@ -1,4 +1,4 @@
-# L31 | page.evaluate and SAP UI5 | 8 hours
+# L36 | page.evaluate and SAP UI5 | 8 hours
 @goal
 - Explain the two worlds: Node and the browser.
 - Pass data through `page.evaluate` the right way.
@@ -11,7 +11,7 @@
 | Has | `fs`, test variables, Playwright | `document`, `window`, `sap` |
 | Does not have | `document` | `fs`, test variables |
 
-`page.evaluate(fn, arg)` sends the **text of the function** to the browser to run. That function cannot see variables outside it. If you need a value, pass it through `arg`. The return value must be plain data: an object, a string, a number. You cannot return a DOM element or a function (to keep a reference, use `evaluateHandle`).
+`page.evaluate(fn, arg)` sends the **text of the function** to the browser to run. That function cannot see variables outside it. If you need a value, pass it through `arg`. The return value must be plain data: an object, a string, a number. If you return a DOM element or a function, you get no error, only something useless such as the text `ref: <Node>` or `undefined`. To keep a reference to an element, use a locator, or `evaluateHandle`.
 
 **SAP UI5** draws the UI from **controls** (Button, Input, Select...). Each control has an id, properties and events, and it generates HTML. Auto-generated ids like `__input12` change between runs. But the *control type, the label, and the id suffix set by the developer* are stable.
 
@@ -47,7 +47,7 @@ A small UI5 page for practice. Save it as `ui5.html`:
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="https://ui5.sap.com/resources/sap-ui-core.js"
+  <script id="sap-ui-bootstrap" src="https://ui5.sap.com/resources/sap-ui-core.js"
     data-sap-ui-libs="sap.m" data-sap-ui-theme="sap_horizon" data-sap-ui-async="true"
     data-sap-ui-on-init="start"></script>
   <script>
@@ -67,6 +67,8 @@ A small UI5 page for practice. Save it as `ui5.html`:
 <body class="sapUiBody" id="content"></body>
 </html>
 ```
+
+This page starts with a global function (`start`) to keep the sample in one file. A real UI5 application starts from a module: `data-sap-ui-on-init="module:my/app/main"`.
 
 Read and control a control:
 
@@ -95,14 +97,15 @@ test('control a UI5 control', async ({ page }) => {
 });
 ```
 
-**UI5 version.** `Element.getElementById` exists from UI5 1.119. Older projects use `sap.ui.getCore().byId(id)`, and `sap.ui.core.Element.registry` to walk all controls. These old ways are marked as deprecated, so check the UI5 version of the application before you write a helper.
+**UI5 version.** `Element.getElementById` exists from UI5 1.119. To walk all controls, use the module `sap/ui/core/ElementRegistry` (from 1.120). Older projects use `sap.ui.getCore().byId(id)` and `sap.ui.core.Element.registry`. These old ways are marked as deprecated, so check the UI5 version of the application before you write a helper.
 
 A helper that selects many values, the safe version:
 
 ```ts
 async function selectKeys(page: Page, controlId: string, keys: string[]): Promise<void> {
   const missing = await page.evaluate(([id, wanted]) => {
-    const c = (window as any).sap.ui.getCore().byId(id);
+    const Element = (window as any).sap.ui.require('sap/ui/core/Element');
+    const c = Element.getElementById(id);
     const available: string[] = c.getItems().map((i: any) => i.getKey());
     const notFound = wanted.filter((k) => !available.includes(k));
     if (notFound.length) return notFound;          // nothing was changed
@@ -132,8 +135,12 @@ The core of a framework for UI5 is usually one class that wraps these actions: w
 - `evaluate` runs in the browser, and data goes in through parameters.
 - Find controls by type and label, not by auto-generated id.
 - For the behavior you test, prefer to act like a user.
+@more
+- [Playwright: Evaluating JavaScript](https://playwright.dev/docs/evaluating): more ways to pass arguments and handles into the page.
+- [UI5: Use stable IDs](https://github.com/UI5/docs/blob/main/docs/03_Get-Started/use-stable-ids-79e910e.md): why generated ids change, with an example to show your developers.
+- [UI5: Deprecated Core API](https://github.com/UI5/docs/blob/main/docs/04_Essentials/deprecated-core-api-798dd9a.md): what replaces each old `sap.ui.getCore()` call.
 
-# L32 | Read a test from start to finish | 6 hours
+# L37 | Read a test from start to finish | 6 hours
 @goal
 - Follow one test through every layer of the framework.
 - Draw the call path.
@@ -205,7 +212,7 @@ spec DL-01
  └─ teardown             → evidence screenshot
 ```
 
-**Now read the challenge.** DL-03 expects `open`, but the form is also `open` from the start. `expect.poll` PASSES on the very first read, maybe before the page even reacts. This test proves nothing. You need to wait for the UI to settle **and** a positive control (L16).
+**Now read the challenge.** DL-03 expects `open`, but the form is also `open` from the start. `expect.poll` PASSES on the very first read, maybe before the page even reacts. This test proves nothing. You need to wait for the UI to settle **and** a positive control (L18).
 @practice
 [B] For the example above, answer: where should the text `'Address'` live? If the label is renamed, how many places do you change?
 [I] Pick the simplest test in a real framework. Draw the full path diagram, and write the file name and layer.
@@ -225,8 +232,12 @@ This is the skill that lets you control code written by AI: follow the run path,
 - Follow one test, do not read file by file.
 - Ask for the source of each value and for the error path.
 - Explain first by yourself, ask for a challenge after.
+@more
+- [VS Code: Code navigation](https://code.visualstudio.com/docs/editing/editingevolved): Go to Definition, Peek and the other ways to move through code.
+- [VS Code: Debugging](https://code.visualstudio.com/docs/debugtest/debugging): stop at a breakpoint and watch the real values along the path.
+- [Playwright: Fixtures](https://playwright.dev/docs/test-fixtures): the order in which fixtures are set up and torn down.
 
-# L33 | Classify failures and flaky tests | 7 hours
+# L38 | Classify failures and flaky tests | 7 hours
 @goal
 - Classify a fail: product, test, data, environment.
 - Find and fix the cause of flaky tests.
@@ -248,13 +259,13 @@ Every FAIL must answer: **whose fault is it?**
 | Cause | Fix |
 |---|---|
 | Not waiting for enough conditions | Wait for the business result (L12) |
-| Tests depend on each other | Prepare your own data (L23) |
-| Shared data is changed | Use separate data (L27) |
+| Tests depend on each other | Prepare your own data (L26) |
+| Shared data is changed | Use separate data (L30) |
 | Server cache | Know the cache time, wait for a sign that it is updated |
-| Missing `await` | ESLint (L36) |
+| Missing `await` | ESLint (L41) |
 | Session expires midway | Check the session, log in again in setup |
 
-**Retry** helps you tell "always fails" from "sometimes works". It is not a fix.
+**Retry** helps you tell "always fails" from "sometimes works". It is not a fix. Playwright labels a test that fails first and passes on a retry as **flaky**, and by default the run still succeeds. Read that list, or add `--fail-on-flaky-tests` so that nobody can ignore it.
 @code
 The classification process:
 
@@ -274,9 +285,10 @@ Measure stability:
 ```bash
 npx playwright test -g "DL-03" --repeat-each=20 --workers=1
 npx playwright test -g "DL-03" --repeat-each=20 --workers=4   # exposes data conflicts
+npx playwright test --shuffle   # random order: exposes tests that depend on each other
 ```
 
-If it fails only with 4 workers, suspect shared data.
+If it fails only with 4 workers, suspect shared data. `--shuffle` (Playwright 1.64 or later) prints a seed. Pass it back, `--shuffle <seed>`, to repeat the same order.
 
 A useful log answers: what is being done, and with which data.
 
@@ -303,7 +315,7 @@ test('total amount is rounded correctly', async ({ page }) => {
 });
 ```
 
-`test.fail()` means "I know this test will fail". When the bug is fixed, Playwright reports *"expected to fail, but passed"*, which reminds you to remove this line. Think about it with your team: the report will show this test as **passed as expected**, so you still need a separate bug list to track it.
+`test.fail()` means "I know this test will fail". When the bug is fixed, Playwright reports *"expected to fail, but passed"*, which reminds you to remove this line. Think about it with your team: the report will show this test as **passed as expected**, so you still need a separate bug list to track it. It also accepts **any** failed check, so a second, new bug in the same test stays hidden.
 
 ```ts bad
 throw new Error('Not found');
@@ -330,8 +342,12 @@ People who read reports lose trust very fast. A few flaky tests that are ignored
 - Classify before you fix.
 - Keep the correct expectation, even when there is a known bug.
 - A good error says what you waited for and what you saw.
+@more
+- [Playwright: Retries](https://playwright.dev/docs/test-retries): what "flaky" means exactly, and when to retry later instead of right away.
+- [Playwright: Parallelism](https://playwright.dev/docs/test-parallel#avoiding-shared-state-in-parallel-tests): recipes for removing shared state between tests.
+- [Playwright: Trace viewer](https://playwright.dev/docs/trace-viewer): read each action of a failed test, before and after.
 
-# L34 | Verdict and reporting | 6 hours
+# L39 | Verdict and reporting | 6 hours
 @goal
 - Use `TestInfo`, annotations, attachments.
 - Design a result system with more than PASS/FAIL.
@@ -395,7 +411,7 @@ await test.info().attach('before submit', {
 });
 ```
 
-A custom reporter that writes one JSON line per test:
+A custom reporter that writes one JSON line each time a test runs (a retry adds one more line, so keep the one with the highest `retry`):
 
 ```ts
 import fs from 'node:fs';
@@ -428,7 +444,7 @@ worst(results);
 [B] Attach screenshots before and after an action, and open the HTML report to see them.
 [I] Finish the `JsonlReporter` and run the Result Analyzer on your own real results.
 [A] Design a way to make sure a crashed case is still present in the report.
-?? Auto fixture (L24): after `use()`, check whether the `verdict` annotation exists.
+?? Auto fixture (L27): after `use()`, check whether the `verdict` annotation exists.
 @quiz
 Q: A field is already locked before you enter data. After you enter data, the field is locked as expected. Verdict?
 - PASS
@@ -443,8 +459,13 @@ This standard comes from QA thinking, not from Playwright. This is where your ma
 - No evidence, no PASS.
 - Separate BLOCKED and INCONCLUSIVE from FAIL.
 - Every case in the plan must be present in the report.
+@more
+- [Playwright: Reporters](https://playwright.dev/docs/test-reporters): the built-in reporters and how to run several at once.
+- [Playwright: Reporter API](https://playwright.dev/docs/api/class-reporter): every event your own reporter can listen to, in order.
+- [Playwright: TestInfo](https://playwright.dev/docs/api/class-testinfo): everything a test knows about itself while it runs.
+- [Playwright: Annotations](https://playwright.dev/docs/test-annotations): skip, fail, and your own annotations.
 
-# G5 | Mini-project and Gate 5 | End of week 20
+# G5 | Mini-project and Gate 5 | End of week 22
 @project
 ### Project: maintain a real framework
 Work on a learning branch, on a test environment, **after you get approval**.
@@ -456,6 +477,7 @@ Work on a learning branch, on a test environment, **after you get approval**.
 **Safety:** the suite may switch shared settings on and off. Read the setup part before you run, and tell the people who are using that environment.
 @gate
 Do it yourself, without AI.
+- Score 80/100 or more on the **end-of-phase test** (last entry of the lesson list): live coding, a timer and automatic grading.
 - Classify 5 failures correctly: product, test, data, environment.
 - Draw the path of a real test from the spec to the browser, without looking at documents.
 - Point out one PASS that has no proving value, and how to fix it.

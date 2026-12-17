@@ -1,4 +1,4 @@
-# L35 | Kiến trúc framework | 4 giờ
+# L40 | Kiến trúc framework | 3 giờ
 @goal
 - Đánh giá một framework theo tầng và sự phụ thuộc.
 - So sánh các cách chia sẻ code giữa nhiều suite.
@@ -95,8 +95,12 @@ Khi lead hỏi "vì sao làm thế này?", một ADR ngắn trả lời tốt h�
 - Đo bằng số chỗ phải sửa khi có thay đổi.
 - Chọn cách đơn giản nhất đủ dùng.
 - Ghi lại quyết định và lý do.
+@more
+- [Playwright: Fixtures](https://playwright.dev/docs/test-fixtures#combine-custom-fixtures-from-multiple-modules): ghép fixture từ nhiều file.
+- [Playwright: Page object models](https://playwright.dev/docs/pom): cách nhìn chính thức về mẫu này, để so với cách của bạn.
+- [npm: About semantic versioning](https://docs.npmjs.com/about-semantic-versioning/): ý nghĩa từng con số nếu bạn phát hành code dùng chung thành package.
 
-# L36 | Chất lượng code và review | 4 giờ
+# L41 | Chất lượng code và review | 3 giờ
 @goal
 - Thiết lập ESLint, Prettier và type check.
 - Giảm `any` từng bước.
@@ -122,16 +126,19 @@ Luật quan trọng nhất cho automation: **`no-floating-promises`**, bắt m�
 Nhận xét tốt = *vấn đề + hậu quả + đề xuất*.
 @code
 ```bash
-npm install -D eslint typescript-eslint eslint-plugin-playwright prettier
+npm install -D typescript@6 eslint typescript-eslint eslint-plugin-playwright prettier
 ```
+
+Vì sao là `typescript@6`? `typescript-eslint` đọc kiểu dữ liệu qua giao diện lập trình của TypeScript, mà TypeScript 7.0 chưa có phần đó. Nếu dự án đang dùng bản 7, việc cài các công cụ này sẽ dừng lại với lỗi `ERESOLVE`. Trước khi lên bản 7, hãy xem các phiên bản được hỗ trợ trên trang của `typescript-eslint`.
 
 `eslint.config.mjs`
 
 ```js
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import playwright from 'eslint-plugin-playwright';
 
-export default tseslint.config(
+export default defineConfig(
   { ignores: ['node_modules', 'playwright-report', 'test-results'] },
   {
     files: ['**/*.ts'],
@@ -143,31 +150,37 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
-  { files: ['tests/**/*.ts'], ...playwright.configs['flat/recommended'] },
+  { files: ['tests/**/*.ts'], extends: [playwright.configs['flat/recommended']] },
 );
 ```
 
+- `defineConfig` là của chính ESLint. Dự án cũ dùng `tseslint.config(...)`, nay đã lỗi thời.
 - `projectService` cho ESLint biết kiểu dữ liệu; luật về Promise cần điều này.
 - `any` để ở mức `warn`: dự án cũ không thể sửa hết trong một ngày.
-- Plugin Playwright cảnh báo `waitForTimeout`, `force: true`, và `test.only` bị bỏ quên.
+- Plugin Playwright báo `waitForTimeout` và `force: true` ở mức cảnh báo, còn `networkidle` và `test.only` bị bỏ quên ở mức lỗi.
 
 Giảm `any` ở ranh giới với trang web:
 
 ```ts bad
-const value = await page.evaluate((id) => (window as any).sap.ui.getCore().byId(id).getValue(), id);
+const value = await page.evaluate((id) => {
+  const Element = (window as any).sap.ui.require('sap/ui/core/Element');
+  return Element.getElementById(id).getValue();
+}, id);
 ```
 
 ```ts good
 interface Ui5Control { getValue(): string; getEditable(): boolean }
-interface Ui5Window { sap: { ui: { getCore(): { byId(id: string): Ui5Control | undefined } } } }
+interface Ui5Element { getElementById(id: string): Ui5Control | undefined }
+interface Ui5Window { sap: { ui: { require(name: 'sap/ui/core/Element'): Ui5Element } } }
 
 const value = await page.evaluate((id) => {
   const w = window as unknown as Ui5Window;
-  return w.sap.ui.getCore().byId(id)?.getValue() ?? null;
+  const Element = w.sap.ui.require('sap/ui/core/Element');
+  return Element.getElementById(id)?.getValue() ?? null;
 }, id);
 ```
 
-Giờ `byId` có thể trả về `undefined`, và TypeScript buộc bạn xử lý điều đó.
+Giờ `getElementById` có thể trả về `undefined`, và TypeScript buộc bạn xử lý điều đó.
 
 Ví dụ nhận xét review:
 
@@ -195,8 +208,13 @@ Kỹ thuật **mutation bằng tay**: cố tình làm sai sản phẩm hoặc k�
 - Máy lo kiểu, `await`, định dạng.
 - Người lo ý nghĩa và PASS giả.
 - Nhận xét: vấn đề, hậu quả, đề xuất.
+@more
+- [typescript-eslint: Linting with type information](https://typescript-eslint.io/getting-started/typed-linting/): `projectService` hoạt động ra sao, và luật cần kiểu dữ liệu tốn thêm bao nhiêu thời gian chạy.
+- [typescript-eslint: no-floating-promises](https://typescript-eslint.io/rules/no-floating-promises/): thêm ví dụ về promise bị bỏ quên.
+- [typescript-eslint: Dependency versions](https://typescript-eslint.io/users/dependency-versions/): hiện nay phiên bản TypeScript và ESLint nào đi được với nhau.
+- [Playwright: Best practices](https://playwright.dev/docs/best-practices): danh sách để đối chiếu với nhận xét review của bạn.
 
-# L37 | Làm việc nhóm với Git | 3 giờ
+# L42 | Làm việc nhóm với Git | 3 giờ
 @goal
 - Làm trọn quy trình nhánh → merge request → review → merge.
 - Giải quyết conflict một cách hiểu biết.
@@ -245,6 +263,7 @@ git merge origin/develop
 
 - Phần trên (`HEAD`): của bạn, đúng tên nút.
 - Phần dưới: của đồng nghiệp, đúng sản phẩm.
+- Thứ tự này đúng với `merge`. Khi `rebase`, hai bên đổi chỗ cho nhau, nên hãy đọc code, đừng chỉ nhìn nhãn.
 - Kết quả đúng lấy **cả hai ý**:
 
 ```ts
@@ -286,8 +305,12 @@ Người review không thấy những gì bạn đã thử. Mô tả MR rõ ràn
 - Nhánh từ đích mới nhất, MR nhỏ, đúng đích.
 - Conflict: hiểu cả hai bên rồi mới gộp.
 - Luôn chạy lại test sau khi gộp.
+@more
+- [Pro Git: Basic branching and merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging): hình minh hoạ merge làm gì, gồm cả conflict.
+- [Pro Git: Rebasing](https://git-scm.com/book/en/v2/Git-Branching-Rebasing): khi nào rebase có ích, khi nào gây hại cho đội.
+- [GitLab: Merge requests](https://docs.gitlab.com/user/project/merge_requests/): tạo, review và cập nhật MR.
 
-# L38 | CI với GitLab | 4 giờ
+# L43 | CI với GitLab | 3 giờ
 @goal
 - Đọc và viết `.gitlab-ci.yml`.
 - Dùng biến bí mật và artifact.
@@ -299,14 +322,14 @@ Người review không thấy những gì bạn đã thử. Mô tả MR rõ ràn
 |---|---|
 | Pipeline | Toàn bộ quá trình |
 | Stage | Giai đoạn; giai đoạn sau chờ giai đoạn trước |
-| Job | Một việc, chạy trong một container |
+| Job | Một việc, thường chạy trong một container |
 | Runner | Máy thực hiện job |
 | Artifact | File giữ lại sau job (báo cáo, trace) |
 | Variable | Giá trị cấu hình và secret |
 
 **Thứ tự hợp lý**: kiểm tra nhanh trước (type, lint: khoảng 1 phút), test chậm sau.
 
-**Secret**: đặt ở Settings → CI/CD → Variables, bật *Masked* (che trong log) và *Protected* (chỉ nhánh được bảo vệ mới dùng được). Lưu ý: biến Protected sẽ **trống** trên nhánh thường.
+**Secret**: đặt ở Settings → CI/CD → Variables, chọn *Masked* (che trong log) và bật *Protect variable* (chỉ nhánh và tag được bảo vệ mới dùng được). Lưu ý: biến Protected sẽ **trống** trên nhánh thường. Masked là lưới an toàn, không phải ổ khoá: nếu script in giá trị ra ở dạng đã biến đổi, GitLab không che được.
 
 **Câu hỏi quan trọng**: runner có truy cập được môi trường test không? Nếu hệ thống nằm trong mạng nội bộ, cần runner nội bộ. Hãy hỏi DevOps trước khi thiết kế.
 @code
@@ -314,7 +337,7 @@ Người review không thấy những gì bạn đã thử. Mô tả MR rõ ràn
 stages: [check, test]
 
 default:
-  image: mcr.microsoft.com/playwright:v1.49.1-noble   # trùng phiên bản Playwright
+  image: mcr.microsoft.com/playwright:v1.66.0-noble   # trùng phiên bản Playwright
   cache:
     key: { files: [package-lock.json] }
     paths: [.npm/]
@@ -351,15 +374,20 @@ regression:
 
 - Image có sẵn trình duyệt. Nếu lệch phiên bản với `package.json`, bạn gặp lỗi *"Executable doesn't exist"*.
 - `npm ci`: đúng lock file (L01).
-- `when: always`: thiếu dòng này, báo cáo mất đúng lúc test fail.
+- `when: always`: thiếu dòng này, báo cáo mất đúng lúc test fail. Chỉ các file dưới `reports:`, như file JUnit, là luôn được tải lên.
 
-Reporter JUnit để GitLab hiện kết quả ngay trong MR:
+Reporter JUnit để GitLab hiện kết quả ngay trong MR. Hai cài đặt khác cũng dành cho CI:
 
 ```ts
+workers: process.env.CI ? 1 : undefined,
+globalTimeout: process.env.CI ? 45 * 60 * 1000 : undefined,   // 45 min
 reporter: process.env.CI
   ? [['line'], ['html', { open: 'never' }], ['junit', { outputFile: 'results.xml' }]]
   : [['list'], ['html']],
 ```
+
+- `workers: 1` là điểm khởi đầu an toàn mà Playwright khuyên dùng cho CI. Tăng lên khi runner mạnh và các test không dùng chung dữ liệu (L45).
+- `globalTimeout` dừng một lượt chạy bị treo. Hãy đặt nó **ngắn hơn** timeout của job trong GitLab: nếu GitLab dừng job trước, bạn mất báo cáo, kể cả khi có `when: always`.
 
 Debug pipeline:
 
@@ -388,8 +416,134 @@ Bắt đầu nhỏ: type check và lint cho mọi MR mang lại giá trị ngay,
 - Nhanh trước, chậm sau.
 - Giữ báo cáo kể cả khi fail.
 - Biết runner truy cập được gì.
+@more
+- [Playwright: Continuous integration](https://playwright.dev/docs/ci): cấu hình chính thức cho CI, có ví dụ GitLab.
+- [Playwright: Docker](https://playwright.dev/docs/docker): chọn tag image nào, và vì sao phiên bản phải khớp.
+- [GitLab: CI/CD YAML reference](https://docs.gitlab.com/ci/yaml/): tra cứu mọi từ khoá trong `.gitlab-ci.yml`.
+- [GitLab: CI/CD variables](https://docs.gitlab.com/ci/variables/): masked và protected thật sự bảo đảm điều gì.
 
-# L39 | Mở rộng và bảo trì lâu dài | 3 giờ
+# L44 | CI với GitHub Actions | 3 giờ
+@goal
+- Viết workflow chạy test khi có pull request.
+- Lưu báo cáo và giữ secret an toàn.
+- Chuyển đổi giữa GitLab CI và GitHub Actions.
+@theory
+Bài trước dùng GitLab CI. GitHub Actions có cùng ý tưởng, khác tên gọi:
+
+| Ý tưởng | GitLab CI | GitHub Actions |
+|---|---|---|
+| File cấu hình | `.gitlab-ci.yml` | `.github/workflows/*.yml` |
+| Khi nào chạy | `rules`, `workflow` | `on` |
+| Một việc | job | job |
+| Các lệnh | `script` | `steps` |
+| Thứ tự | `stage`, `needs` | `needs` |
+| Lưu file | `artifacts` | action `upload-artifact` |
+| Biến bí mật | CI/CD variables | Secrets |
+| Máy chạy | runner | `runs-on` |
+
+Job trong GitHub Actions **chạy song song** trừ khi khai báo `needs`. Mỗi job chạy trên một máy mới, nên file của job này không có sẵn ở job kia.
+
+**Action** là bước đóng gói sẵn, gọi bằng `uses`. Phần `@v7` là phiên bản. Chỉ dùng action từ nguồn tin cậy, vì nó chạy với quyền của workflow.
+
+**Secret** lưu trong phần cài đặt của repo, đọc bằng `${{ secrets.TEN }}`. GitHub che giá trị trong log, nhưng che không hoàn hảo, nên đừng in ra. Workflow chạy từ một **fork** thường không nhận được secret; đây là cách bảo vệ chứ không phải lỗi.
+@code
+File `.github/workflows/test.yml`:
+
+```yaml
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 19 * * *'      # giờ UTC = 2 giờ sáng ở Việt Nam
+
+permissions:
+  contents: read              # chỉ cấp quyền cần dùng
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          BASE_URL: ${{ vars.BASE_URL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}      # lưu báo cáo cả khi test fail
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+```
+
+Đọc từng phần:
+- `on`: chạy khi có pull request, khi `main` thay đổi, và mỗi đêm.
+- `npm ci`: cài đúng phiên bản trong `package-lock.json`.
+- `if: ${{ !cancelled() }}`: không có dòng này, test fail thì bước lưu báo cáo bị bỏ qua, đúng lúc bạn cần nó nhất.
+
+Giữ thời gian chạy trong giới hạn ngay trong config, để báo cáo vẫn được tạo khi hết giờ:
+
+```ts
+export default defineConfig({
+  globalTimeout: process.env.CI ? 30 * 60_000 : undefined,
+  forbidOnly: !!process.env.CI,          // quên test.only thì CI fail
+  retries: process.env.CI ? 1 : 0,
+});
+```
+
+Chia bộ test cho 3 máy:
+
+```yaml
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      # ...các bước cài đặt như trên
+      - run: npx playwright test --shard=${{ matrix.shard }}/3
+```
+
+Chỉ chia máy khi test đã độc lập về dữ liệu (L45).
+@practice
+[B] Tạo một repo GitHub cho bộ test Sauce Demo của bạn và thêm workflow trên, bỏ phần secret. Mở một pull request và xem nó chạy.
+[I] Cố tình làm một test fail. Tải báo cáo từ trang của lần chạy và mở trace. Sau đó bật quy tắc không cho merge khi test fail.
+?? Tìm phần *branch protection* hoặc *rulesets* trong cài đặt của repo.
+[A] Chuyển file `.gitlab-ci.yml` ở bài trước thành GitHub Actions, gồm smoke cho pull request và regression ban đêm.
+?? Dùng `github.event_name` để quyết định chạy nhóm test nào.
+@quiz
+Q: Test fail, và không thấy báo cáo trong artifact. Nguyên nhân hay gặp?
+- GitHub không hỗ trợ HTML
+* Bước upload không có điều kiện `if`, nên bị bỏ qua khi bước trước fail
+- Phải chạy lại lần hai
+> Mặc định, một bước fail thì các bước sau không chạy.
+Q: Hai job `build` và `test`, `test` cần kết quả của `build`. Cần khai báo gì?
+- Đặt `test` phía dưới `build`
+* `needs: build`, và chuyển file qua artifact
+- Không cần gì, job chạy theo thứ tự trong file
+> Job chạy song song trên các máy khác nhau, trừ khi có `needs`.
+Q: Pull request từ fork chạy test bị lỗi thiếu mật khẩu. Vì sao, và nên làm gì?
+> Secret không được gửi cho workflow từ fork để tránh bị đánh cắp. Nên tách nhóm test không cần secret cho fork, và chạy phần còn lại sau khi người phụ trách đã xem code.
+@real
+Repo của khoá học này cũng nằm trên GitHub. Đọc `package.json` của nó và thử viết một workflow chạy `npm test`: đó là bài tập nhỏ nhưng giống hệt việc bạn sẽ làm trong dự án thật.
+@summary
+- `on` quyết định khi nào, `jobs` quyết định việc gì, `needs` quyết định thứ tự.
+- Luôn lưu báo cáo cả khi fail.
+- Secret nằm trong cài đặt của repo, quyền cấp ở mức tối thiểu.
+@more
+- [Playwright: Setting up CI](https://playwright.dev/docs/ci-intro): workflow mẫu chính thức và cách xem báo cáo.
+- [GitHub: Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax): tra mọi từ khoá trong file YAML.
+- [GitHub: Using secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets): tạo và dùng secret.
+
+# L45 | Mở rộng và bảo trì lâu dài | 3 giờ
 @goal
 - Quyết định mức song song an toàn.
 - Tổ chức smoke và regression bằng tag.
@@ -401,9 +555,9 @@ Bắt đầu nhỏ: type check và lint cho mọi MR mang lại giá trị ngay,
 |---|---|
 | Test chỉ đọc | Nhiều worker |
 | Mỗi worker có dữ liệu riêng | Nhiều worker, chia theo `parallelIndex` |
-| Cùng sửa cấu hình chung | Một worker |
+| Cùng sửa cấu hình chung | Một worker, hoặc dùng chung một `lock` |
 
-**Sharding**: chia bộ test ra nhiều máy: `--shard=1/3`, `2/3`, `3/3`.
+**Sharding**: chia bộ test ra nhiều máy: `--shard=1/3`, `2/3`, `3/3`. Khi không bật `fullyParallel`, Playwright chia theo file, nên một file quá lớn làm chậm cả một máy. Với `fullyParallel: true`, nó chia theo từng test.
 
 **Tag** giúp chọn bộ chạy:
 - `@smoke`: 5-10 phút, luồng sống còn, chạy thường xuyên.
@@ -418,10 +572,12 @@ test('đặt hàng thành công', { tag: ['@smoke', '@checkout'] }, async ({ pag
 ```
 
 ```bash
-npx playwright test --grep @smoke
-npx playwright test --grep-invert @slow
+npx playwright test --grep "@smoke"
+npx playwright test --grep-invert "@slow"
 npx playwright test --shard=1/3
 ```
+
+Hãy giữ dấu nháy: trong PowerShell, `@smoke` không có nháy mang nghĩa đặc biệt và không tới được Playwright.
 
 Chia project theo mức an toàn:
 
@@ -430,17 +586,24 @@ export default defineConfig({
   workers: 4,
   projects: [
     { name: 'readonly', testDir: 'tests/readonly', fullyParallel: true },
-    { name: 'config-changing', testDir: 'tests/settings', dependencies: ['readonly'] },
+    { name: 'config-changing', testDir: 'tests/settings', workers: 1, dependencies: ['readonly'] },
   ],
 });
 ```
 
-`dependencies` bảo đảm nhóm sửa cấu hình chạy **sau** nhóm chỉ đọc. Nhưng các file trong nhóm đó vẫn có thể chạy song song với nhau. Muốn chắc chắn tuần tự, hãy chạy riêng:
+`dependencies` bảo đảm nhóm sửa cấu hình chạy **sau** nhóm chỉ đọc. Nếu một test chỉ đọc bị fail, nhóm thứ hai sẽ không chạy. `workers: 1` đặt trong project (từ Playwright 1.52) khiến nhóm đó chạy từng test một, còn `readonly` vẫn dùng 4 worker. Muốn chạy riêng nhóm thứ hai:
 
 ```bash
-npx playwright test --project=readonly --workers=4
-npx playwright test --project=config-changing --no-deps --workers=1
+npx playwright test --project=config-changing --no-deps
 ```
+
+Nếu chỉ vài test đụng tới cùng một cấu hình, bạn không cần tách cả project. Hãy cho chúng dùng chung một **lock** (từ Playwright 1.63):
+
+```ts
+test('tắt một khuyến mãi', { lock: 'promotion-settings' }, async ({ page }) => { /* ... */ });
+```
+
+Các test có cùng tên lock không bao giờ chạy cùng lúc, kể cả khi nằm ở file hay project khác nhau, còn mọi test khác vẫn song song. Nhưng lock chỉ có tác dụng trong **một lượt chạy**. Nó không chặn được máy khác, shard khác, hay đồng nghiệp đang dùng cùng môi trường.
 
 Dữ liệu riêng cho từng worker:
 
@@ -461,9 +624,11 @@ Nâng cấp an toàn:
 git switch -c chore/playwright-upgrade
 npm install -D @playwright/test@latest
 npx playwright install
-npx tsc --noEmit && npx playwright test --grep @smoke
+npx tsc --noEmit && npx playwright test --grep "@smoke"
 # đổi luôn phiên bản image trong .gitlab-ci.yml
 ```
+
+Trước khi bắt đầu, hãy đọc mục "Breaking Changes" trong release notes của **mọi** phiên bản bạn nhảy qua, và kiểm tra phiên bản Node.js nào còn được hỗ trợ.
 @practice
 [B] Gắn `@smoke` cho 5 test quan trọng nhất và giải thích lựa chọn.
 [I] Chạy bộ test với 1, 2, 4 worker. Ghi thời gian và số lỗi. Giải thích điểm bắt đầu có lỗi.
@@ -482,8 +647,13 @@ Framework là một sản phẩm: có người dùng (đội QA), có bug, có p
 - Chỉ song song khi dữ liệu tách rời.
 - Smoke nhanh, regression đủ.
 - Bảo trì đều đặn, đo điều có ích.
+@more
+- [Playwright: Parallelism](https://playwright.dev/docs/test-parallel): worker, lock, và khác biệt giữa `workerIndex` với `parallelIndex`.
+- [Playwright: Sharding](https://playwright.dev/docs/test-sharding): chia một lượt chạy ra nhiều máy, rồi gộp các báo cáo lại thành một.
+- [Playwright: Projects](https://playwright.dev/docs/test-projects): sự phụ thuộc giữa các nhóm test.
+- [Playwright: Release notes](https://playwright.dev/docs/release-notes): tính năng mới và thay đổi phá vỡ tương thích, theo từng phiên bản.
 
-# G6 | Mini-project và Gate 6 | Cuối tuần 22
+# G6 | Mini-project và Gate 6 | Cuối tuần 24
 @project
 ### Dự án: pipeline hoàn chỉnh
 1. Job type check và lint chạy cho mọi MR.
@@ -495,6 +665,7 @@ Framework là một sản phẩm: có người dùng (đội QA), có bug, có p
 Kèm một ADR về cách chia sẻ code giữa các suite.
 @gate
 Tự làm, không dùng AI.
+- Đạt từ 80/100 trong **bài kiểm tra cuối chặng** (mục cuối của danh mục bài học): có viết code, đồng hồ và chấm điểm tự động.
 - Đưa một thay đổi từ nhánh tới pipeline xanh và MR được review.
 - Giải quyết một conflict có sẵn và giải thích lựa chọn.
 - Debug một pipeline fail chỉ bằng log và artifact.

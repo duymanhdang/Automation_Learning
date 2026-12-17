@@ -5,7 +5,7 @@
     <title>Automation QA roadmap</title>
     <meta
       name="claude:search"
-      content="A bilingual (Vietnamese and English) self-study course for QA engineers learning test automation with Playwright, TypeScript and the Page Object Model. The start page is a 26-week roadmap; tabs open six phases and a capstone, each with a lesson list, theory, code examples, exercises, hints and quizzes. Readers can switch language and light or dark theme and tick off finished lessons. Also known as a learning path, tutorial or study guide."
+      content="A bilingual (Vietnamese and English) self-study course for QA engineers learning test automation with Playwright, TypeScript and the Page Object Model. The start page is a 28-week roadmap; tabs open six phases and a capstone, each with a lesson list, theory, code examples, exercises, hints and quizzes. Readers can switch language and light or dark theme and tick off finished lessons. Also known as a learning path, tutorial or study guide."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script>
@@ -1007,6 +1007,189 @@ summary {
   border-color: var(--ok);
   color: var(--ok);
 }
+
+/* Exams */
+.side-exam u {
+  color: var(--phase-text);
+}
+#exam h3 {
+  margin: 26px 0 10px;
+  font-size: 20px;
+  color: var(--phase-text);
+}
+#exam h4 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+#exam small {
+  font-weight: 500;
+  color: var(--muted);
+}
+#exam code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--code);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.exam-main,
+.exam-buttons button,
+.exam-lesson {
+  padding: 9px 18px;
+  border: 1px solid var(--phase);
+  border-radius: 9px;
+  background: var(--phase);
+  color: #fff;
+  font-weight: 600;
+}
+.exam-buttons .quiet,
+.exam-lesson {
+  background: transparent;
+  color: var(--phase-text);
+}
+.exam-lesson {
+  margin: 0 8px 8px 0;
+  text-align: left;
+}
+.exam-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.exam-clock {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.exam-clock.low,
+.fail-text {
+  color: var(--bad);
+}
+.pass-text {
+  color: var(--ok);
+}
+.exam-question,
+.exam-task {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.exam-question legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.exam-option {
+  clear: both;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 4px;
+  cursor: pointer;
+}
+.exam-option input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 4px 0 0;
+  accent-color: var(--phase);
+}
+.exam-app {
+  width: 100%;
+  height: 420px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.exam-grading + .exam-app {
+  opacity: 0;
+  pointer-events: none;
+}
+.exam-task textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code);
+  color: var(--text);
+  font:
+    14px/1.55 'JetBrains Mono',
+    monospace;
+  tab-size: 2;
+  resize: vertical;
+}
+.exam-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.exam-buttons span,
+.exam-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+.exam-output ul,
+details.exam-task ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.exam-task :is(.pass, .fail) {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ok-tint);
+}
+.exam-task .pass > b {
+  color: var(--ok);
+}
+.exam-task .fail {
+  background: var(--bad-tint);
+}
+.exam-task .fail > b {
+  color: var(--bad);
+}
+.exam-task pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exam-result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bad-tint);
+  color: var(--bad);
+  font-weight: 600;
+}
+.exam-result.pass {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.exam-result strong {
+  flex: none;
+  font-size: 30px;
+}
 @media (max-width: 1240px) {
   html {
     scroll-padding-top: 140px;
@@ -1188,18 +1371,18 @@ summary {
     <script src="content-vi.js"></script>
     <script>
       {
-        const LESSONS = {"L01":{"phase":1,"title":{"vi":"Công cụ và cấu trúc một dự án","en":"Tools and project structure"},"time":{"vi":"3 giờ","en":"3 hours"}},"L02":{"phase":1,"title":{"vi":"Git cơ bản","en":"Git basics"},"time":{"vi":"3 giờ","en":"3 hours"}},"L03":{"phase":1,"title":{"vi":"Giá trị, biến và phép so sánh","en":"Values, variables, and comparisons"},"time":{"vi":"4 giờ","en":"4 hours"}},"L04":{"phase":1,"title":{"vi":"Điều kiện, vòng lặp và hàm","en":"Conditions, loops, and functions"},"time":{"vi":"5 giờ","en":"5 hours"}},"L05":{"phase":1,"title":{"vi":"Array, object và collection","en":"Arrays, objects, and collections"},"time":{"vi":"6 giờ","en":"6 hours"}},"L06":{"phase":1,"title":{"vi":"String và regex","en":"Strings and regex"},"time":{"vi":"4 giờ","en":"4 hours"}},"L07":{"phase":1,"title":{"vi":"Mô tả dữ liệu bằng TypeScript","en":"Describing data with TypeScript"},"time":{"vi":"5 giờ","en":"5 hours"}},"L08":{"phase":1,"title":{"vi":"unknown, narrowing và generics","en":"unknown, narrowing, and generics"},"time":{"vi":"4 giờ","en":"4 hours"}},"L09":{"phase":1,"title":{"vi":"Module, file và xử lý lỗi","en":"Modules, files, and error handling"},"time":{"vi":"4 giờ","en":"4 hours"}},"L10":{"phase":1,"title":{"vi":"Promise và async/await","en":"Promise and async/await"},"time":{"vi":"5 giờ","en":"5 hours"}},"L11":{"phase":1,"title":{"vi":"Thứ tự, chạy song song và race condition","en":"Order, parallel runs, and race conditions"},"time":{"vi":"6 giờ","en":"6 hours"}},"L12":{"phase":1,"title":{"vi":"Polling, timeout và chờ theo điều kiện","en":"Polling, timeouts, and waiting on conditions"},"time":{"vi":"5 giờ","en":"5 hours"}},"G1":{"phase":1,"title":{"vi":"Mini-project và Gate 1","en":"Mini-project and Gate 1"},"time":{"vi":"Cuối tuần 4 và tuần 6","en":"End of week 4 and week 6"}},"L13":{"phase":2,"title":{"vi":"Test runner và mô hình trình duyệt","en":"Test runner and the browser model"},"time":{"vi":"6 giờ","en":"6 hours"}},"L14":{"phase":2,"title":{"vi":"Locator","en":"Locator"},"time":{"vi":"6 giờ","en":"6 hours"}},"L15":{"phase":2,"title":{"vi":"Hành động và auto-wait","en":"Actions and auto-wait"},"time":{"vi":"6 giờ","en":"6 hours"}},"L16":{"phase":2,"title":{"vi":"Assertion","en":"Assertion"},"time":{"vi":"6 giờ","en":"6 hours"}},"L17":{"phase":2,"title":{"vi":"Debug có phương pháp","en":"Debugging with a method"},"time":{"vi":"6 giờ","en":"6 hours"}},"L18":{"phase":2,"title":{"vi":"Tương tác khó","en":"Hard interactions"},"time":{"vi":"6 giờ","en":"6 hours"}},"G2":{"phase":2,"title":{"vi":"Mini-project và Gate 2","en":"Mini-project and Gate 2"},"time":{"vi":"Cuối tuần 10","en":"End of week 10"}},"L19":{"phase":3,"title":{"vi":"Class và đối tượng","en":"Classes and objects"},"time":{"vi":"5 giờ","en":"5 hours"}},"L20":{"phase":3,"title":{"vi":"Page Object Model","en":"Page Object Model"},"time":{"vi":"6 giờ","en":"6 hours"}},"L21":{"phase":3,"title":{"vi":"Component và tái sử dụng","en":"Components and reuse"},"time":{"vi":"5 giờ","en":"5 hours"}},"L22":{"phase":3,"title":{"vi":"Flow và refactoring","en":"Flows and refactoring"},"time":{"vi":"6 giờ","en":"6 hours"}},"L23":{"phase":3,"title":{"vi":"Hook và tính độc lập của test","en":"Hooks and test independence"},"time":{"vi":"4 giờ","en":"4 hours"}},"L24":{"phase":3,"title":{"vi":"Fixture","en":"Fixtures"},"time":{"vi":"6 giờ","en":"6 hours"}},"L25":{"phase":3,"title":{"vi":"Cấu hình môi trường và secret","en":"Environment config and secrets"},"time":{"vi":"4 giờ","en":"4 hours"}},"L26":{"phase":3,"title":{"vi":"Đăng nhập và nhiều vai trò","en":"Login and many roles"},"time":{"vi":"5 giờ","en":"5 hours"}},"L27":{"phase":3,"title":{"vi":"Dữ liệu test và data-driven","en":"Test data and data-driven tests"},"time":{"vi":"4 giờ","en":"4 hours"}},"G3":{"phase":3,"title":{"vi":"Mini-project và Gate 3","en":"Mini-project and Gate 3"},"time":{"vi":"Cuối tuần 13 và tuần 15","en":"End of week 13 and week 15"}},"L28":{"phase":4,"title":{"vi":"HTTP và kiểm thử API","en":"HTTP and API testing"},"time":{"vi":"6 giờ","en":"6 hours"}},"L29":{"phase":4,"title":{"vi":"API client có kiểu","en":"A typed API client"},"time":{"vi":"6 giờ","en":"6 hours"}},"L30":{"phase":4,"title":{"vi":"Kết hợp API và UI","en":"Combining API and UI"},"time":{"vi":"6 giờ","en":"6 hours"}},"G4":{"phase":4,"title":{"vi":"Mini-project và Gate 4","en":"Mini-project and Gate 4"},"time":{"vi":"Cuối tuần 17","en":"End of week 17"}},"L31":{"phase":5,"title":{"vi":"page.evaluate và SAP UI5","en":"page.evaluate and SAP UI5"},"time":{"vi":"8 giờ","en":"8 hours"}},"L32":{"phase":5,"title":{"vi":"Đọc một test từ đầu đến cuối","en":"Read a test from start to finish"},"time":{"vi":"6 giờ","en":"6 hours"}},"L33":{"phase":5,"title":{"vi":"Phân loại lỗi và test không ổn định","en":"Classify failures and flaky tests"},"time":{"vi":"7 giờ","en":"7 hours"}},"L34":{"phase":5,"title":{"vi":"Verdict và báo cáo","en":"Verdict and reporting"},"time":{"vi":"6 giờ","en":"6 hours"}},"G5":{"phase":5,"title":{"vi":"Mini-project và Gate 5","en":"Mini-project and Gate 5"},"time":{"vi":"Cuối tuần 20","en":"End of week 20"}},"L35":{"phase":6,"title":{"vi":"Kiến trúc framework","en":"Framework architecture"},"time":{"vi":"4 giờ","en":"4 hours"}},"L36":{"phase":6,"title":{"vi":"Chất lượng code và review","en":"Code quality and review"},"time":{"vi":"4 giờ","en":"4 hours"}},"L37":{"phase":6,"title":{"vi":"Làm việc nhóm với Git","en":"Teamwork with Git"},"time":{"vi":"3 giờ","en":"3 hours"}},"L38":{"phase":6,"title":{"vi":"CI với GitLab","en":"CI with GitLab"},"time":{"vi":"4 giờ","en":"4 hours"}},"L39":{"phase":6,"title":{"vi":"Mở rộng và bảo trì lâu dài","en":"Scaling and long-term maintenance"},"time":{"vi":"3 giờ","en":"3 hours"}},"G6":{"phase":6,"title":{"vi":"Mini-project và Gate 6","en":"Mini-project and Gate 6"},"time":{"vi":"Cuối tuần 22","en":"End of week 22"}},"C1":{"phase":7,"title":{"vi":"Đề bài và quy tắc","en":"Brief and rules"},"time":{"vi":"Đọc trước tuần 23","en":"Read before week 23"}},"C2":{"phase":7,"title":{"vi":"Tuần 23: thiết kế và nền móng","en":"Week 23: design and foundation"},"time":{"vi":"9 giờ","en":"9 hours"}},"C3":{"phase":7,"title":{"vi":"Tuần 24: page object và 6 case đầu","en":"Week 24: page objects and the first 6 cases"},"time":{"vi":"9 giờ","en":"9 hours"}},"C4":{"phase":7,"title":{"vi":"Tuần 25: API, dữ liệu và case phủ định","en":"Week 25: API, data and negative cases"},"time":{"vi":"9 giờ","en":"9 hours"}},"C5":{"phase":7,"title":{"vi":"Tuần 26: báo cáo, CI và bảo vệ","en":"Week 26: report, CI and defense"},"time":{"vi":"9 giờ","en":"9 hours"}}};
+        const LESSONS = {"L01":{"phase":1,"title":{"vi":"Công cụ và cấu trúc một dự án","en":"Tools and project structure"},"time":{"vi":"3 giờ","en":"3 hours"}},"L02":{"phase":1,"title":{"vi":"Git cơ bản","en":"Git basics"},"time":{"vi":"3 giờ","en":"3 hours"}},"L03":{"phase":1,"title":{"vi":"Giá trị, biến và phép so sánh","en":"Values, variables, and comparisons"},"time":{"vi":"4 giờ","en":"4 hours"}},"L04":{"phase":1,"title":{"vi":"Điều kiện, vòng lặp và hàm","en":"Conditions, loops, and functions"},"time":{"vi":"5 giờ","en":"5 hours"}},"L05":{"phase":1,"title":{"vi":"Array, object và collection","en":"Arrays, objects, and collections"},"time":{"vi":"6 giờ","en":"6 hours"}},"L06":{"phase":1,"title":{"vi":"String và regex","en":"Strings and regex"},"time":{"vi":"4 giờ","en":"4 hours"}},"L07":{"phase":1,"title":{"vi":"Mô tả dữ liệu bằng TypeScript","en":"Describing data with TypeScript"},"time":{"vi":"5 giờ","en":"5 hours"}},"L08":{"phase":1,"title":{"vi":"unknown, narrowing và generics","en":"unknown, narrowing, and generics"},"time":{"vi":"4 giờ","en":"4 hours"}},"L09":{"phase":1,"title":{"vi":"Module, file và xử lý lỗi","en":"Modules, files, and error handling"},"time":{"vi":"4 giờ","en":"4 hours"}},"L10":{"phase":1,"title":{"vi":"Promise và async/await","en":"Promise and async/await"},"time":{"vi":"5 giờ","en":"5 hours"}},"L11":{"phase":1,"title":{"vi":"Thứ tự, chạy song song và race condition","en":"Order, parallel runs, and race conditions"},"time":{"vi":"6 giờ","en":"6 hours"}},"L12":{"phase":1,"title":{"vi":"Polling, timeout và chờ theo điều kiện","en":"Polling, timeouts, and waiting on conditions"},"time":{"vi":"5 giờ","en":"5 hours"}},"G1":{"phase":1,"title":{"vi":"Mini-project và Gate 1","en":"Mini-project and Gate 1"},"time":{"vi":"Cuối tuần 4 và tuần 6","en":"End of week 4 and week 6"}},"L13":{"phase":2,"title":{"vi":"Chọn case để tự động hoá","en":"Choosing what to automate"},"time":{"vi":"3 giờ","en":"3 hours"}},"L14":{"phase":2,"title":{"vi":"Thiết kế test trước khi viết code","en":"Designing tests before writing code"},"time":{"vi":"4 giờ","en":"4 hours"}},"L15":{"phase":2,"title":{"vi":"Test runner và mô hình trình duyệt","en":"Test runner and the browser model"},"time":{"vi":"6 giờ","en":"6 hours"}},"L16":{"phase":2,"title":{"vi":"Locator","en":"Locator"},"time":{"vi":"6 giờ","en":"6 hours"}},"L17":{"phase":2,"title":{"vi":"Hành động và auto-wait","en":"Actions and auto-wait"},"time":{"vi":"6 giờ","en":"6 hours"}},"L18":{"phase":2,"title":{"vi":"Assertion","en":"Assertion"},"time":{"vi":"6 giờ","en":"6 hours"}},"L19":{"phase":2,"title":{"vi":"Debug có phương pháp","en":"Debugging with a method"},"time":{"vi":"6 giờ","en":"6 hours"}},"L20":{"phase":2,"title":{"vi":"Từ test fail đến bug report","en":"From a failed test to a bug report"},"time":{"vi":"2 giờ","en":"2 hours"}},"L21":{"phase":2,"title":{"vi":"Tương tác khó","en":"Hard interactions"},"time":{"vi":"6 giờ","en":"6 hours"}},"G2":{"phase":2,"title":{"vi":"Mini-project và Gate 2","en":"Mini-project and Gate 2"},"time":{"vi":"Cuối tuần 11","en":"End of week 11"}},"L22":{"phase":3,"title":{"vi":"Class và đối tượng","en":"Classes and objects"},"time":{"vi":"5 giờ","en":"5 hours"}},"L23":{"phase":3,"title":{"vi":"Page Object Model","en":"Page Object Model"},"time":{"vi":"6 giờ","en":"6 hours"}},"L24":{"phase":3,"title":{"vi":"Component và tái sử dụng","en":"Components and reuse"},"time":{"vi":"5 giờ","en":"5 hours"}},"L25":{"phase":3,"title":{"vi":"Flow và refactoring","en":"Flows and refactoring"},"time":{"vi":"6 giờ","en":"6 hours"}},"L26":{"phase":3,"title":{"vi":"Hook và tính độc lập của test","en":"Hooks and test independence"},"time":{"vi":"4 giờ","en":"4 hours"}},"L27":{"phase":3,"title":{"vi":"Fixture","en":"Fixtures"},"time":{"vi":"6 giờ","en":"6 hours"}},"L28":{"phase":3,"title":{"vi":"Cấu hình môi trường và secret","en":"Environment config and secrets"},"time":{"vi":"4 giờ","en":"4 hours"}},"L29":{"phase":3,"title":{"vi":"Đăng nhập và nhiều vai trò","en":"Login and many roles"},"time":{"vi":"5 giờ","en":"5 hours"}},"L30":{"phase":3,"title":{"vi":"Dữ liệu test và data-driven","en":"Test data and data-driven tests"},"time":{"vi":"4 giờ","en":"4 hours"}},"G3":{"phase":3,"title":{"vi":"Mini-project và Gate 3","en":"Mini-project and Gate 3"},"time":{"vi":"Cuối tuần 14 và tuần 16","en":"End of week 14 and week 16"}},"L31":{"phase":4,"title":{"vi":"HTTP và kiểm thử API","en":"HTTP and API testing"},"time":{"vi":"6 giờ","en":"6 hours"}},"L32":{"phase":4,"title":{"vi":"API client có kiểu","en":"A typed API client"},"time":{"vi":"6 giờ","en":"6 hours"}},"L33":{"phase":4,"title":{"vi":"Kiểm tra schema và xác thực API","en":"API schema and authentication"},"time":{"vi":"4 giờ","en":"4 hours"}},"L34":{"phase":4,"title":{"vi":"SQL cho QA","en":"SQL for QA"},"time":{"vi":"5 giờ","en":"5 hours"}},"L35":{"phase":4,"title":{"vi":"Kết hợp API và UI","en":"Combining API and UI"},"time":{"vi":"6 giờ","en":"6 hours"}},"G4":{"phase":4,"title":{"vi":"Mini-project và Gate 4","en":"Mini-project and Gate 4"},"time":{"vi":"Cuối tuần 19","en":"End of week 19"}},"L36":{"phase":5,"title":{"vi":"page.evaluate và SAP UI5","en":"page.evaluate and SAP UI5"},"time":{"vi":"8 giờ","en":"8 hours"}},"L37":{"phase":5,"title":{"vi":"Đọc một test từ đầu đến cuối","en":"Read a test from start to finish"},"time":{"vi":"6 giờ","en":"6 hours"}},"L38":{"phase":5,"title":{"vi":"Phân loại lỗi và test không ổn định","en":"Classify failures and flaky tests"},"time":{"vi":"7 giờ","en":"7 hours"}},"L39":{"phase":5,"title":{"vi":"Verdict và báo cáo","en":"Verdict and reporting"},"time":{"vi":"6 giờ","en":"6 hours"}},"G5":{"phase":5,"title":{"vi":"Mini-project và Gate 5","en":"Mini-project and Gate 5"},"time":{"vi":"Cuối tuần 22","en":"End of week 22"}},"L40":{"phase":6,"title":{"vi":"Kiến trúc framework","en":"Framework architecture"},"time":{"vi":"3 giờ","en":"3 hours"}},"L41":{"phase":6,"title":{"vi":"Chất lượng code và review","en":"Code quality and review"},"time":{"vi":"3 giờ","en":"3 hours"}},"L42":{"phase":6,"title":{"vi":"Làm việc nhóm với Git","en":"Teamwork with Git"},"time":{"vi":"3 giờ","en":"3 hours"}},"L43":{"phase":6,"title":{"vi":"CI với GitLab","en":"CI with GitLab"},"time":{"vi":"3 giờ","en":"3 hours"}},"L44":{"phase":6,"title":{"vi":"CI với GitHub Actions","en":"CI with GitHub Actions"},"time":{"vi":"3 giờ","en":"3 hours"}},"L45":{"phase":6,"title":{"vi":"Mở rộng và bảo trì lâu dài","en":"Scaling and long-term maintenance"},"time":{"vi":"3 giờ","en":"3 hours"}},"G6":{"phase":6,"title":{"vi":"Mini-project và Gate 6","en":"Mini-project and Gate 6"},"time":{"vi":"Cuối tuần 24","en":"End of week 24"}},"C1":{"phase":7,"title":{"vi":"Đề bài và quy tắc","en":"Brief and rules"},"time":{"vi":"Đọc trước tuần 25","en":"Read before week 25"}},"C2":{"phase":7,"title":{"vi":"Tuần 25: thiết kế và nền móng","en":"Week 25: design and foundation"},"time":{"vi":"9 giờ","en":"9 hours"}},"C3":{"phase":7,"title":{"vi":"Tuần 26: page object và 6 case đầu","en":"Week 26: page objects and the first 6 cases"},"time":{"vi":"9 giờ","en":"9 hours"}},"C4":{"phase":7,"title":{"vi":"Tuần 27: API, dữ liệu và case phủ định","en":"Week 27: API, data and negative cases"},"time":{"vi":"9 giờ","en":"9 hours"}},"C5":{"phase":7,"title":{"vi":"Tuần 28: báo cáo, CI và bảo vệ","en":"Week 28: report, CI and defense"},"time":{"vi":"9 giờ","en":"9 hours"}}};
 // All interface text and roadmap data. Lesson text lives in content/.
 
 /** Data that is the same in both languages, in phase order (the capstone is last). */
 const PHASES = [
   { tab: 'JS/TS & Git', weeks: '1–6', hours: 54 },
-  { tab: 'Playwright', weeks: '7–10', hours: 36 },
-  { tab: 'POM & Fixtures', weeks: '11–15', hours: 45 },
-  { tab: 'API Testing', weeks: '16–17', hours: 18 },
-  { tab: 'SAP UI5', weeks: '18–20', hours: 27 },
-  { tab: 'CI/CD', weeks: '21–22', hours: 18 },
-  { tab: 'Capstone', weeks: '23–26', hours: 36 },
+  { tab: 'Playwright', weeks: '7–11', hours: 45 },
+  { tab: 'POM & Fixtures', weeks: '12–16', hours: 45 },
+  { tab: 'API Testing', weeks: '17–19', hours: 27 },
+  { tab: 'SAP UI5', weeks: '20–22', hours: 27 },
+  { tab: 'CI/CD', weeks: '23–24', hours: 18 },
+  { tab: 'Capstone', weeks: '25–28', hours: 36 },
 ];
 
 /** Official documentation in the footer. The description is TEXT[lang].docs[i]. */
@@ -1225,6 +1408,8 @@ const TEXT = {
     items: 'mục',
     youBuild: 'Bạn xây',
     lessonList: 'Danh mục bài học',
+    exam: 'kiểm tra',
+    phaseExam: 'Bài kiểm tra cuối chặng',
     previous: 'Bài trước',
     next: 'Bài tiếp theo',
     markFinished: 'Đánh dấu đã làm xong',
@@ -1240,8 +1425,8 @@ const TEXT = {
     loadError: 'Không tải được nội dung. Hãy tải lại trang.',
     headline: 'Từ QA thành Automation Engineer độc lập',
     intro:
-      'Học Playwright, TypeScript và POM theo từng chặng. Mỗi chặng có một dự án, và cuối cùng là một framework do chính bạn viết.',
-    facts: ['26 tuần', '39 bài học', '9 giờ mỗi tuần'],
+      'Học Playwright, TypeScript và POM theo từng chặng. Mỗi chặng có một dự án và một bài kiểm tra chấm điểm tự động. Cuối cùng là một framework do chính bạn viết.',
+    facts: ['28 tuần', '45 bài học', '9 giờ mỗi tuần'],
 
     phasesTitle: 'Sáu chặng và một capstone',
     phases: [
@@ -1252,7 +1437,7 @@ const TEXT = {
       },
       {
         title: 'Playwright cốt lõi',
-        topics: ['Locator, hành động', 'Auto-wait', 'Assertion', 'Debug bằng trace'],
+        topics: ['Chọn và thiết kế case', 'Locator, auto-wait', 'Assertion', 'Debug, bug report'],
         output: 'Bộ 12 test UI cho cửa hàng',
       },
       {
@@ -1262,7 +1447,7 @@ const TEXT = {
       },
       {
         title: 'API automation',
-        topics: ['HTTP request', 'Client có kiểu', 'OData và CSRF', 'Kết hợp API + UI'],
+        topics: ['HTTP, client có kiểu', 'Schema, xác thực', 'SQL cho QA', 'Kết hợp API + UI'],
         output: 'Bộ test Booking API',
       },
       {
@@ -1272,7 +1457,7 @@ const TEXT = {
       },
       {
         title: 'Kiến trúc và CI',
-        topics: ['Phân tầng, tái sử dụng', 'Review code', 'Merge request', 'GitLab CI'],
+        topics: ['Phân tầng, tái sử dụng', 'Review code', 'Merge request', 'GitLab CI, GitHub Actions'],
         output: 'Pipeline hoàn chỉnh',
       },
       {
@@ -1333,6 +1518,8 @@ const TEXT = {
     items: 'items',
     youBuild: 'You build',
     lessonList: 'Lesson list',
+    exam: 'test',
+    phaseExam: 'End-of-phase test',
     previous: 'Previous',
     next: 'Next lesson',
     markFinished: 'Mark as finished',
@@ -1348,8 +1535,8 @@ const TEXT = {
     loadError: 'The content could not be loaded. Please reload the page.',
     headline: 'From QA to independent automation engineer',
     intro:
-      'Learn Playwright, TypeScript and POM one phase at a time. Every phase has a project, and the last one is a framework you write yourself.',
-    facts: ['26 weeks', '39 lessons', '9 hours a week'],
+      'Learn Playwright, TypeScript and POM one phase at a time. Every phase has a project and a test that is graded automatically. At the end you write your own framework.',
+    facts: ['28 weeks', '45 lessons', '9 hours a week'],
 
     phasesTitle: 'Six phases and a capstone',
     phases: [
@@ -1360,7 +1547,7 @@ const TEXT = {
       },
       {
         title: 'Playwright core',
-        topics: ['Locators, actions', 'Auto-wait', 'Assertions', 'Trace debugging'],
+        topics: ['Choosing, designing cases', 'Locators, auto-wait', 'Assertions', 'Debugging, bug reports'],
         output: '12-test shop UI suite',
       },
       {
@@ -1370,7 +1557,7 @@ const TEXT = {
       },
       {
         title: 'API automation',
-        topics: ['HTTP requests', 'Typed client', 'OData and CSRF', 'API + UI tests'],
+        topics: ['HTTP, typed client', 'Schema, auth', 'SQL for QA', 'API + UI tests'],
         output: 'Booking API suite',
       },
       {
@@ -1380,7 +1567,7 @@ const TEXT = {
       },
       {
         title: 'Architecture and CI',
-        topics: ['Layers, reuse', 'Code review', 'Merge requests', 'GitLab CI'],
+        topics: ['Layers, reuse', 'Code review', 'Merge requests', 'GitLab CI, GitHub Actions'],
         output: 'Complete pipeline',
       },
       {
@@ -1492,7 +1679,7 @@ const storage = {
 // ---------- State ----------
 function readFinished() {
   try {
-    return new Set(JSON.parse(storage.get('aqa-done', '[]')).filter((id) => LESSONS[id]));
+    return new Set(JSON.parse(storage.get('aqa-done-v2', '[]')).filter((id) => LESSONS[id]));
   } catch {
     return new Set();
   }
@@ -1502,6 +1689,15 @@ const state = {
   lang: storage.get('aqa-lang') === 'en' ? 'en' : 'vi',
   finished: readFinished(),
 };
+
+/** Best exam score per phase, for example { 1: 85 }. */
+function readScores() {
+  try {
+    return JSON.parse(storage.get('aqa-exam-best', '{}')) ?? {};
+  } catch {
+    return {};
+  }
+}
 
 // ---------- Lessons and phases ----------
 const lessonIds = Object.keys(LESSONS);
@@ -1520,6 +1716,12 @@ function currentLesson() {
   return (phase && lessonsOf(Number(phase[1]))[0]) ?? null;
 }
 
+/** #e2 = exam of phase 2. The capstone has no exam. */
+function currentExam() {
+  const phase = Number(/^#e(\d)$/.exec(location.hash)?.[1]);
+  return phase >= 1 && phase < CAPSTONE ? phase : null;
+}
+
 function goTo(target) {
   if (location.hash === `#${target}`) render();
   else location.hash = target;
@@ -1535,10 +1737,10 @@ const TIME_SPLIT = [
 ];
 const MILESTONES = [
   { week: 6, color: 'blue' },
-  { week: 10, color: 'green' },
-  { week: 15, color: 'purple' },
-  { week: 22, color: 'pink' },
-  { week: 26, color: 'amber' },
+  { week: 11, color: 'green' },
+  { week: 16, color: 'purple' },
+  { week: 24, color: 'pink' },
+  { week: 28, color: 'amber' },
 ];
 const ROAD =
   'M20 268C50 262 110 190 165 190S220 240 270 238 380 226 372 170 280 130 300 88 370 44 420 48 500 92 540 96';
@@ -1585,12 +1787,14 @@ function hero(t) {
 function phaseCard(t, text, i) {
   const phase = i + 1;
   const ids = lessonsOf(phase);
+  const best = readScores()[phase];
+  const score = best === undefined ? '' : ` · ${t.exam} ${best}/100`;
   return `<button class="phase-card phase-${phase}" data-go="p${phase}">
     <span class="phase-head">${PHASE_ICONS[i]}<span><b>${phaseName(phase)}</b>${t.weeks} ${PHASES[i].weeks}</span></span>
     <span class="phase-body"><h3>${text.title}</h3>
       <ul>${map(text.topics, (topic) => `<li>${topic}</li>`)}</ul>
       <span class="phase-output"><b>${t.youBuild}</b>${text.output}</span>
-      ${progressBar(ids)}<span class="phase-count">${finishedIn(ids)}/${ids.length} ${t.items}</span></span></button>`;
+      ${progressBar(ids)}<span class="phase-count">${finishedIn(ids)}/${ids.length} ${t.items}${score}</span></span></button>`;
 }
 
 function timeDonut(t) {
@@ -1638,21 +1842,27 @@ function roadmapPage() {
 }
 
 // ---------- Lesson page ----------
-function sidebar(t, id) {
-  const { phase } = LESSONS[id];
+/** current = id of the open lesson, or 'exam'. */
+function sidebar(t, phase, current) {
   const { weeks, hours } = PHASES[phase - 1];
   const ids = lessonsOf(phase);
+  const isCurrent = (itemId) => (itemId === current ? 'aria-current="page"' : '');
+  const best = readScores()[phase];
+  const exam =
+    phase === CAPSTONE
+      ? ''
+      : `<button class="side-item side-exam ${best >= 80 ? 'done' : ''}" data-go="e${phase}" ${isCurrent('exam')}>
+      <u>${best ?? '★'}</u><span>${t.phaseExam}</span></button>`;
   const item = (itemId) => {
     const isFinished = state.finished.has(itemId);
-    const current = itemId === id ? 'aria-current="page"' : '';
-    return `<button class="side-item ${isFinished ? 'done' : ''}" data-go="${itemId.toLowerCase()}" ${current}>
+    return `<button class="side-item ${isFinished ? 'done' : ''}" data-go="${itemId.toLowerCase()}" ${isCurrent(itemId)}>
       <u>${isFinished ? '✓ ' : ''}${itemId}</u><span>${LESSONS[itemId].title[state.lang]}</span></button>`;
   };
   return `<aside>
     <div class="side-head"><b>${phaseName(phase)}: ${t.phases[phase - 1].title}</b>
       <span>${t.weeks} ${weeks} · ${hours} ${t.hours} · ${finishedIn(ids)}/${ids.length}</span>${progressBar(ids)}</div>
     <button class="side-toggle" aria-expanded="false">${t.lessonList} ▾</button>
-    <div class="side-list">${map(ids, item)}</div></aside>`;
+    <div class="side-list">${map(ids, item)}${exam}</div></aside>`;
 }
 
 function lessonPage(id) {
@@ -1663,7 +1873,7 @@ function lessonPage(id) {
   const body = window.COURSE?.[state.lang]?.[id] ?? `<p>${t.loadError}</p>`;
   const step = (target, label) =>
     target ? `<button data-go="${target.toLowerCase()}">${label}</button>` : '<span></span>';
-  return `<div class="container lesson phase-${phase}">${sidebar(t, id)}<article>
+  return `<div class="container lesson phase-${phase}">${sidebar(t, phase, id)}<article>
     <div class="lesson-head"><small>${id} · ${time[state.lang]}</small><h1>${title[state.lang]}</h1><div class="section-nav"></div></div>
     <div id="lesson-body">${body}</div>
     <div class="lesson-foot">${step(lessonIds[position - 1], `← ${t.previous}`)}
@@ -1671,11 +1881,39 @@ function lessonPage(id) {
       ${step(lessonIds[position + 1], `${t.next} →`)}</div></article></div>`;
 }
 
+// ---------- Exam page ----------
+function examPage(phase) {
+  const t = TEXT[state.lang];
+  return `<div class="container lesson phase-${phase}">${sidebar(t, phase, 'exam')}<article>
+    <div class="lesson-head"><small>${phaseName(phase)}</small><h1>${t.phaseExam}: ${t.phases[phase - 1].title}</h1></div>
+    <div id="exam"></div></article></div>`;
+}
+
+let exams;
+function showExam(phase) {
+  loadScript('exams.js', () => {
+    if (currentExam() !== phase) return; // the reader went on while the file was loading
+    exams ??= window.createExamPage?.({
+      storage,
+      lang: () => state.lang,
+      lessonTitle: (id) => LESSONS[id].title[state.lang],
+      bestScore: (examPhase) => readScores()[examPhase],
+      saveScore(examPhase, score) {
+        const scores = readScores();
+        scores[examPhase] = Math.max(score, scores[examPhase] ?? 0);
+        storage.set('aqa-exam-best', JSON.stringify(scores));
+      },
+    });
+    if (exams) exams.show($('#exam'), phase);
+    else $('#exam').textContent = TEXT[state.lang].loadError;
+  });
+}
+
 // ---------- Header and footer ----------
 function renderHeader() {
   const t = TEXT[state.lang];
   const id = currentLesson();
-  const currentPhase = id ? LESSONS[id].phase : 0;
+  const currentPhase = currentExam() ?? (id ? LESSONS[id].phase : 0);
   const isDark = document.documentElement.dataset.themeMode === 'dark';
   document.documentElement.lang = state.lang;
 
@@ -1718,9 +1956,12 @@ function renderFooter() {
 // ---------- Rendering ----------
 function render({ scrollToTop = true } = {}) {
   const id = currentLesson();
+  const exam = currentExam();
   renderHeader();
   renderFooter();
-  $('#main').innerHTML = id ? lessonPage(id) : roadmapPage();
+  if (exam) $('#main').innerHTML = examPage(exam);
+  else $('#main').innerHTML = id ? lessonPage(id) : roadmapPage();
+  if (exam) showExam(exam);
   if (id) {
     $('.section-nav').innerHTML = map(
       $$('#lesson-body section'),
@@ -1730,14 +1971,22 @@ function render({ scrollToTop = true } = {}) {
   if (scrollToTop) scrollTo(0, 0);
 }
 
-/** Loads the lessons of one language once, then calls back (also on failure: the page shows a message). */
-function loadLanguage(lang, callback) {
-  if (window.COURSE?.[lang]) return callback();
+/** Loads a script once, then calls back (also on failure: the page shows a message). */
+const loadedScripts = new Set();
+function loadScript(src, callback) {
+  if (loadedScripts.has(src)) return callback();
   const script = document.createElement('script');
-  script.src = `content-${lang}.js`;
-  script.onload = script.onerror = callback;
+  script.src = src;
+  script.onload = () => {
+    loadedScripts.add(src);
+    callback();
+  };
+  script.onerror = callback;
   document.body.append(script);
 }
+
+const loadLanguage = (lang, callback) =>
+  window.COURSE?.[lang] ? callback() : loadScript(`content-${lang}.js`, callback);
 
 // ---------- Actions ----------
 function toggleTheme() {
@@ -1789,7 +2038,7 @@ function answerQuestion(option) {
 function toggleFinished() {
   const id = currentLesson();
   if (!state.finished.delete(id)) state.finished.add(id);
-  storage.set('aqa-done', JSON.stringify([...state.finished]));
+  storage.set('aqa-done-v2', JSON.stringify([...state.finished]));
   const body = $('#lesson-body'); // keep the same element: it holds quiz answers and open hints
   render({ scrollToTop: false });
   $('#lesson-body').replaceWith(body);

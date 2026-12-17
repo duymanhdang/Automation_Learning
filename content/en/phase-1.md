@@ -16,9 +16,9 @@ A browser has a built-in engine that runs JavaScript. **Node.js** takes that eng
 
 **`npm install` is not the same as `npm ci`.** `npm install` may update the lock file. `npm ci` deletes `node_modules` and installs exactly what the lock file says. When you get someone else's project, or when you run on CI, use `npm ci`.
 
-**TypeScript** is JavaScript plus data types. Playwright converts TypeScript to JavaScript when it runs, but it **does not check types**. So a test can still run even when the types in your code are wrong. To check types, you must run `npx tsc --noEmit`.
+**TypeScript** is JavaScript plus data types. Playwright converts TypeScript to JavaScript when it runs, but it **does not check types**. So a test can still run even when the types in your code are wrong. To check types, you must run `npx tsc --noEmit`, and the root folder must have a `tsconfig.json`.
 @code
-Create a new project:
+Create a new project. Install the latest LTS version of Node.js first; Playwright currently needs Node 22 or newer.
 
 ```bash
 mkdir pw-practice
@@ -29,26 +29,55 @@ npx playwright test            # run all tests
 npx playwright show-report     # open the HTML report
 ```
 
-A minimal `package.json`:
+The setup command leaves `scripts` empty. Edit `package.json` into this minimal form:
 
 ```json
 {
   "name": "pw-practice",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.1",
-    "typescript": "^5.7.2"
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }
 ```
 
 - `scripts`: type `npm run typecheck` instead of the long command.
 - `devDependencies`: libraries that you only need for development and testing.
-- `^1.49.1`: allows newer versions within the same major version (1.x). Write `1.49.1` if you want to pin it.
+- `"type": "module"`: Node understands `import` / `export` in every file of the project.
+- `^1.66.0`: allows newer versions within the same major version (1.x). Write `1.66.0` if you want to pin it.
+- `typescript` stays on version 6: version 7 exists, but the code checker of lesson L41 does not support it yet.
+
+The setup command also does **not** create a `tsconfig.json`. Without this file, `npx tsc --noEmit` only prints its help text and checks nothing. Create it yourself in the root folder:
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true
+  }
+}
+```
+
+- `strict`: turns on the group of strict checking rules. TypeScript 6 and later turn it on by default; write it down so that every reader can see it.
+- `types`: tells TypeScript about `process`, `node:fs`, and the other parts of Node. Since TypeScript 6 you must list this yourself.
+- `moduleDetection`: treats each file as its own module, so two practice files can use the same variable names.
+- `allowImportingTsExtensions`: lets you `import` with the `.ts` ending. You will need it in lesson L09.
+
+To run a practice file that does not need a browser, call Node directly (22.18 or newer). Like Playwright, Node only removes the types and does not check them:
+
+```bash
+node src/practice.ts
+```
 
 Your first test, `tests/first.spec.ts`:
 
@@ -86,6 +115,11 @@ In a real framework, `scripts` is the "front door" for new people: `npm run logi
 - Node runs the test code. The browser runs the web page. These are two different places.
 - Commit the lock file. Do not commit `node_modules`.
 - Running tests and checking types are two separate jobs.
+@more
+- [Playwright: Installation](https://playwright.dev/docs/intro): system requirements, the files that are created, and the first commands
+- [Playwright: TypeScript](https://playwright.dev/docs/test-typescript): why Playwright does not check types, and which parts of `tsconfig.json` it reads
+- [npm ci](https://docs.npmjs.com/cli/commands/npm-ci): the full list of differences from `npm install`
+- [Node.js: Running TypeScript Natively](https://nodejs.org/learn/typescript/run-natively): how Node runs `.ts` files, and the limits
 
 # L02 | Git basics | 3 hours
 @goal
@@ -110,20 +144,32 @@ The daily cycle:
 
 ```bash
 git status                         # what has changed?
-git diff                           # what exactly did I edit?
+git diff                           # what did I edit but not add yet?
 git add tests/login.spec.ts        # choose the exact file
 git commit -m "Add negative login test"
 git log --oneline -5               # the last 5 commits
 git push                           # send to the remote
 ```
 
+The first time you push a new branch, use `git push -u origin <branch>` to connect it to the remote. `git diff` does not show newly created files; use `git status` to see them.
+
 Undo:
 
 | Situation | Command | Risk |
 |---|---|---|
 | Unstage a file that you `add`ed | `git restore --staged <file>` | No code is lost |
-| Discard changes that are not committed | `git restore <file>` | You **lose** those changes |
+| Discard changes that you have not `add`ed | `git restore <file>` | You **lose** those changes |
 | Reverse a commit that is already pushed | `git revert <hash>` | Safe, creates a new commit |
+
+**Put work aside with `git stash`.** You are in the middle of an edit, something urgent comes up, and the code is not good enough to commit. `git stash` puts your changes away and takes the folder back to the last commit:
+
+```bash
+git stash push -u -m "half-done cart test"   # -u: include newly created files
+git stash list                               # what have I put away?
+git stash pop                                # bring back the latest one
+```
+
+A stash stays on your machine only, and it is easy to forget. Use it for short breaks; for longer work, commit to a separate branch.
 
 `.gitignore` for a Playwright project:
 
@@ -147,9 +193,9 @@ Fix cart badge locator after UI change
 Move login steps into LoginPage
 ```
 @practice
-[B] Initialize Git for `pw-practice`, create a `.gitignore`, then make 3 small commits, one idea per commit.
+[B] Initialize Git for `pw-practice` with `git init`, add the missing lines to the `.gitignore` that Playwright already created, then make 3 small commits, one idea per commit.
 [I] Edit two files for two different tasks, but split them into two separate commits. Use `git diff --staged` to check before you commit.
-[A] Create a fake `.env` file and commit it on purpose. Then answer: is it safe enough to delete the file in a later commit? Prove it with one Git command.
+[A] Create a fake `.env` file and commit it on purpose (use `git add -f` if Git is ignoring it). Then answer: is it safe enough to delete the file in a later commit? Prove it with one Git command.
 ?? Try `git log --all -- .env`, then `git show <hash>:.env`.
 @quiz
 Q: You made a commit, but your colleague cannot see the code yet. Which step is missing?
@@ -168,6 +214,11 @@ A good commit helps answer the question "since when has this test been failing?"
 - Working directory → staging → repository → remote.
 - Always look at `git diff` before you commit.
 - A password that has entered Git is a leaked password.
+@more
+- [Pro Git: What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F): a picture of the three states and the "snapshot" idea
+- [Pro Git: Undoing Things](https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things): ways to undo, and which ones lose code
+- [git stash](https://git-scm.com/docs/git-stash): options and typical situations
+- [gitignore](https://git-scm.com/docs/gitignore): pattern syntax and how to stop tracking a file
 
 # L03 | Values, variables, and comparisons | 4 hours
 @goal
@@ -185,11 +236,11 @@ A **variable** is a name attached to a value. Use `const` by default. Use `let` 
 | `undefined` | | No value yet |
 | `null` | `null` | Empty on purpose |
 
-Everything you read from the screen is a **string**. A price like `'29.99'` must be converted to a number before you compare which is bigger.
+All text that you read from the screen is a **string**. A price like `'29.99'` must be converted to a number before you compare which is bigger.
 
 **`===` compares both the type and the value.** `==` converts types by itself, so it often gives surprises. Always use `===`.
 
-**Truthy / falsy.** In an `if`, these values count as false: `false`, `0`, `''`, `null`, `undefined`, `NaN`. The trap: a quantity of `0` is valid data, but it is falsy.
+**Truthy / falsy.** In an `if`, these values count as false: `false`, `0`, `''`, `null`, `undefined`, `NaN` (and a few rare ones such as `-0` and `0n`). Almost every other value counts as true, even `'0'` and `[]`. The trap: a quantity of `0` is valid data, but it is falsy.
 
 **Two very common operators:**
 - `a?.b`: if `a` is `null` or `undefined`, it returns `undefined` and does not throw an error.
@@ -254,13 +305,18 @@ Q: What is the value of `'' ?? 'default'`?
 - undefined
 > `??` only replaces `null` and `undefined`. An empty string is a real value.
 Q: Why is `expect(priceText > 100)` a dangerous check?
-> `priceText` is a string, so JavaScript converts the type silently. `'$120' > 100` gives `false` because `'$120'` becomes `NaN` as a number. Clean the text and convert it to a number explicitly.
+> There are two mistakes. First, no matcher follows `expect(...)`, so it checks nothing and can never FAIL. Second, `priceText` is a string, so JavaScript converts the type silently: `'$120' > 100` gives `false`, because `'$120'` becomes `NaN` as a number. `tsc` does report comparing a string with a number, but Playwright still runs the test. Clean the text, convert it to a number, then write `expect(price).toBeGreaterThan(100)`.
 @real
 A framework often has a function that normalizes values before comparing, for example it treats `''`, `null`, and `undefined` as the same "empty". This is very convenient, but every normalization rule is a place that can hide a bug. The person who writes the test must know what it is ignoring.
 @summary
-- Data from the screen is always a string.
+- Text from the screen is always a string.
 - Use `===` and `??`; be careful with `0` and `''`.
 - Too much normalization can create a false PASS.
+@more
+- [MDN: Data types and data structures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures): the data types and how JavaScript converts them
+- [MDN: Equality comparisons and sameness](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness): tables comparing `==` and `===` for each type
+- [MDN: Falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy): the complete list of falsy values
+- [MDN: Nullish coalescing (??)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing): the difference between `??` and `||`
 
 # L04 | Conditions, loops, and functions | 5 hours
 @goal
@@ -332,6 +388,18 @@ function canSubmit(hasName: boolean, hasPrice: boolean, isLocked: boolean): bool
   return hasName && hasPrice && !isLocked;
 }
 ```
+
+**Watch code run step by step with a breakpoint.** Instead of putting `console.log` everywhere, make the program stop and look inside it. In VS Code:
+
+1. Click the left margin next to a line number (or press `F9`) to set a breakpoint, a red dot. For example, put it on the last `return` line of `verdict`.
+2. Open the Command Palette (`Ctrl+Shift+P`) and choose **Debug: Create JavaScript Debug Terminal**. Every Node program that you run in this terminal connects to the debugger automatically.
+3. Run your file as usual in that terminal:
+
+```bash
+node src/verdict.ts
+```
+
+The program stops *before* it runs the line with the red dot. See the values of `expected` and `actual` under **Variables**, and see who called the function under **Call Stack**. `F10` runs the current line, `F11` goes into a function, and `F5` continues to the next breakpoint.
 @practice
 [B] Write `discount(price, percent)` that returns the price after the discount. Check with 0%, 10%, 100%.
 [I] Write `countByStatus(list, status)` that counts the results with a given status, using only `for...of`.
@@ -351,6 +419,11 @@ The wait functions in a framework all take callbacks, for example `until(readVal
 - One function, one job, a clear name.
 - With `{ }` you must have `return`.
 - A callback is a function that you give to someone else to call.
+@more
+- [MDN: Functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions): parameters, scope, and arrow functions
+- [MDN: Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures): step-by-step closure examples
+- [VS Code: Debug code](https://code.visualstudio.com/docs/debugtest/debugging): breakpoints, stepping, and looking at variables
+- [VS Code: Node.js debugging](https://code.visualstudio.com/docs/nodejs/nodejs-debugging): the JavaScript Debug Terminal and auto attach
 
 # L05 | Arrays, objects, and collections | 6 hours
 @goal
@@ -388,7 +461,7 @@ console.log(results.some((r) => r.ms > 5000));            // => true
 console.log([].every((x) => x === 'PASS'));               // => true
 ```
 
-Read the first line from left to right: keep the FAIL rows, then take the `id` of each row.
+Read the `failedIds` line from left to right: keep the FAIL rows, then take the `id` of each row.
 
 Destructuring and spread:
 
@@ -445,6 +518,11 @@ Reading a table on the UI = `map` each row into an object, then `find` the row y
 - `filter` to select, `map` to transform, `find` to get one.
 - `every` on an empty array is `true`: check the count.
 - Spread makes a shallow copy; the one written later overrides.
+@more
+- [MDN: Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array): look up every method, and which ones change the original array
+- [MDN: Array.prototype.every()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every): why an empty array gives `true`
+- [MDN: Spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax): merging objects and the limits of a shallow copy
+- [MDN: Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map): a table comparing `Map` with objects
 
 # L06 | Strings and regex | 4 hours
 @goal
@@ -458,13 +536,15 @@ A **regex** is a pattern for finding text. The pieces you will use often:
 
 | Symbol | Meaning | Example |
 |---|---|---|
-| `\d` | One digit | `\d{10}`: exactly 10 digits |
+| `\d` | One digit | `\d{10}`: 10 digits in a row |
 | `\s` | Space, line break | `\s+`: one or more |
-| `.` | Any character | `.*`: any amount |
+| `.` | Any character except a line break | `.*`: any amount |
 | `^` `$` | Start and end of the string | `^OK$`: exactly the word OK |
 | `( )` | A group to take out | `Order (\d+)` |
 | `a\|b` | a or b | `^(OK\|Yes)$` |
 | `i` (flag) | Ignore upper/lower case | `/error/i` |
+
+A regex looks for **a part** of the string. `\d{10}` still matches inside a row of 12 digits. To limit it, add `^`, `$`, or the text around it.
 
 **Special characters** like `.`, `(`, `$` need a `\` in front if you want them to mean the literal character. When you put data into a regex, escape that data first.
 @code
@@ -500,6 +580,8 @@ console.log(new RegExp(`^${label}$`).test(label));            // => false
 console.log(new RegExp(`^${escapeRe(label)}$`).test(label));  // => true
 ```
 
+From Node 24, JavaScript has a built-in `RegExp.escape(label)` for exactly this job, and it handles more cases. On Node 22, use the small function above.
+
 ```ts bad
 await page.locator('button', { hasText: /OK/ }).click();   // also matches "BOOK NOW"
 ```
@@ -518,7 +600,7 @@ Q: Which regex matches only the exact word "Save", and does not match "Save as"?
 * /^Save$/
 - /Save*/
 > `^` and `$` force the whole string to match.
-Q: The check `/error/i.test(message)` FAILS for the sentence "Saved with no errors". Where is the problem?
+Q: A test reports FAIL whenever `/error/i.test(message)` is `true`. It reports FAIL for the sentence "Saved with no errors". Where is the problem?
 > The regex is too loose: it matches the word "error" inside "errors". Check the exact expected message, or check the type of the error dialog.
 @real
 After a submit, the new document number often appears only in a message. The framework must get the **new** number, and not confuse it with old numbers that are already on the screen. The way to do it: record the numbers before you click, then look for a number that is not in that list.
@@ -526,6 +608,11 @@ After a submit, the new document number often appears only in a message. The fra
 - Clean the text first, compare after.
 - Use `^...$` when you need an exact match.
 - When you find nothing, report a clear error.
+@more
+- [MDN: Regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions): a guide to writing regex from the beginning
+- [MDN: Regex cheat sheet](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet): a quick table of the symbols
+- [MDN: String.prototype.match()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match): how the result changes with and without the `g` flag
+- [MDN: RegExp.escape()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape): the built-in way to escape, and which versions support it
 
 # L07 | Describing data with TypeScript | 5 hours
 @goal
@@ -540,9 +627,10 @@ A type is a **contract**. You write down the shape of the data, and the editor g
 - **Union** `A | B`: the value is A or B. `'PASS' | 'FAIL'` is better than `string`, because a typo like `'PAS'` is reported at once.
 - **`?`**: an optional property. The user must handle the case where it is missing.
 - **`Record<K, V>`**: an object with keys of type K and values of type V. If K is a union, you must declare every key.
-- **`as const`**: keeps values in their most specific form, so you can build a union from an array.
+- **`keyof T`**: a union of all property names of T. For `{ name: string; price: number }` it is `'name' | 'price'`.
+- **`as const`**: keeps values in their most specific form and makes them read-only, so you can build a union from an array.
 
-Types exist only while you write code. When the code runs, they disappear. So TypeScript does **not** check data from an API or a JSON file for you.
+Types exist only while you write code. When the code runs, they disappear. So TypeScript does **not** check data from an API, or from a JSON file that is read at run time, for you.
 @code
 ```ts
 interface Product {
@@ -610,6 +698,10 @@ The config file of each environment should have its own interface. A new person 
 - Union instead of free strings.
 - `Record` forces you to declare every key.
 - Types do not protect you from wrong data at run time.
+@more
+- [TypeScript: Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html): `interface`, `type`, unions, and literal types
+- [TypeScript: Keyof Type Operator](https://www.typescriptlang.org/docs/handbook/2/keyof-types.html): more `keyof` examples
+- [TypeScript: Utility Types](https://www.typescriptlang.org/docs/handbook/utility-types.html): `Record` and other helper types such as `Partial` and `Pick`
 
 # L08 | unknown, narrowing, and generics | 4 hours
 @goal
@@ -619,7 +711,7 @@ The config file of each environment should have its own interface. A new person 
 @theory
 **`any` turns off type checking.** It also spreads: a result taken from `any` is also `any`. **`unknown`** also accepts every value, but it forces you to check before you use it.
 
-**Narrowing** means making a type smaller with a condition. After `if (typeof x === 'string')`, TypeScript knows `x` is a string inside that block.
+**Narrowing** means making a type smaller with a condition. After `if (typeof x === 'string')`, TypeScript knows `x` is a string inside that block. For an object, `'total' in x` checks whether `x` has the property `total`.
 
 **Discriminated union**: every form has a shared discriminator field. This fits well when you describe the steps of a scenario.
 
@@ -702,6 +794,10 @@ A shared wait function is usually generic: `until<T>(read: () => Promise<T>, ok:
 - `any` turns off protection; `unknown` makes you check.
 - The `kind` field helps TypeScript understand each branch.
 - Generics keep the type information.
+@more
+- [TypeScript: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html): the ways to narrow a type, including discriminated unions
+- [TypeScript: Generics](https://www.typescriptlang.org/docs/handbook/2/generics.html): generics from easy to hard
+- [TypeScript: More on Functions](https://www.typescriptlang.org/docs/handbook/2/functions.html): `unknown`, `void`, and how to write good generic functions
 
 # L09 | Modules, files, and error handling | 4 hours
 @goal
@@ -718,7 +814,7 @@ When do you use `try/catch`?
 2. You want to **add information** and then throw it again.
 3. If you can do neither of the two, **do not catch it**. Letting the error come up is the best way to report it.
 
-**`finally`** always runs, whether it succeeded or failed. Use it for cleanup: close a session, restore a config.
+**`finally`** runs whether the `try` part succeeded or failed. It is skipped only when the program is stopped abruptly (for example by `process.exit()`) or when the `try` part hangs and never ends. Use it for cleanup: close a session, restore a config.
 @code
 `src/readJson.ts`:
 
@@ -729,23 +825,27 @@ import path from 'node:path';
 export function readJson<T>(file: string): T {
   const full = path.resolve(file);
   if (!fs.existsSync(full)) throw new Error(`File not found: ${full}`);
+  const text = fs.readFileSync(full, 'utf8');
   try {
-    return JSON.parse(fs.readFileSync(full, 'utf8')) as T;
+    return JSON.parse(text) as T;
   } catch (e) {
     throw new Error(`JSON file has a syntax error: ${full}`, { cause: e });
   }
 }
 ```
 
-- `path.resolve` creates the full path, and it works on both Windows and Linux.
+- `path.resolve` creates the full path, starting from the folder where you run the command, and it works on both Windows and Linux.
+- Only `JSON.parse` is inside `try`. If reading the file fails (for example, no permission), the "syntax error" message does not appear by mistake.
 - `cause` keeps the original error, so you have both the context and the detail.
 
 Use it in another file:
 
 ```ts
-import { readJson } from './readJson';
+import { readJson } from './readJson.ts';
 const users = readJson<{ name: string }[]>('data/users.json');
 ```
+
+When you run the file with `node`, the path must have the `.ts` ending. In code that Playwright runs, you may leave it out: `'./readJson'`. So you will see both styles.
 
 A custom error class helps you tell causes apart:
 
@@ -792,7 +892,7 @@ try {
 ?? `fs.writeFileSync(file, JSON.stringify(data, null, 2))`.
 [A] Find 3 places with `.catch(() => undefined)` in a real project. For each one, decide: is it reasonable, or is it hiding an error? Give your reason.
 @quiz
-Q: Which block always runs, whether the test fails or not?
+Q: Which block runs whether the `try` part throws an error or not?
 - try
 - catch
 * finally
@@ -805,6 +905,11 @@ A good framework separates "wrong product" (FAIL), "missing precondition" (BLOCK
 - One file, one responsibility, export only what is needed.
 - Catch an error only when you can handle it or add information.
 - Cleanup always goes in `finally`.
+@more
+- [MDN: JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules): the different kinds of `import` and `export`
+- [MDN: try...catch](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch): the run order of `try`, `catch`, and `finally`
+- [MDN: Error cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause): how to keep the original error when you throw again
+- [Node.js: File system](https://nodejs.org/docs/latest/api/fs.html): the functions that read and write files
 
 # L10 | Promise and async/await | 5 hours
 @goal
@@ -825,7 +930,7 @@ The **event loop** decides the order:
 2. Run the Promise continuations (microtasks).
 3. Run `setTimeout` and other events.
 
-Almost every Playwright command that touches the browser returns a Promise, so it needs `await`. The exception: creating a locator (`page.getByRole(...)`) is only a description, so it does not need `await`.
+Almost every Playwright command that touches the browser returns a Promise, so it needs `await`. The exceptions: creating a locator (`page.getByRole(...)`) is only a description, and `page.url()` returns its value at once, so they do not need `await`.
 @code
 ```ts run
 console.log('A');
@@ -878,6 +983,8 @@ if (await page.getByText('Error').isVisible()) {
   throw new Error('There is an error');
 }
 ```
+
+In `strict` mode, `tsc` can report the mistake in the first block, because a Promise sits inside an `if`. But it does **not** report a missing `await` before an action such as `button.click()`. Also remember: `isVisible()` answers at once about the state *right now* and does not wait. To check a result, use `await expect(locator).toBeVisible()`; you will learn it in Phase 2.
 @practice
 [B] On paper, predict the print order of 6 code snippets that use `setTimeout`, `.then`, and `await`, then run them to check.
 [I] Write `withTimeout(promise, ms)`: return the result if it is in time, and throw an error if it is late.
@@ -897,6 +1004,10 @@ A missing `await` before `expect(locator)` is a dangerous mistake: the test can 
 - A Promise is a future result; `await` takes that result out.
 - `async` always returns a Promise.
 - A locator does not need `await`; actions and checks do.
+@more
+- [MDN: Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises): a guide to Promises and common mistakes
+- [MDN: await](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await): where `await` pauses and how it changes the run order
+- [Node.js: The Event Loop](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick): the phases of the event loop, if you want to go deeper
 
 # L11 | Order, parallel runs, and race conditions | 6 hours
 @goal
@@ -911,6 +1022,8 @@ A missing `await` before `expect(locator)` is a dangerous mistake: the test can 
 | `await` line by line, `for...of` | Steps on the same screen |
 | `Promise.all([...])` | Many independent jobs, and you need all of them to succeed |
 | `Promise.allSettled([...])` | You want the result of each job, including failed jobs (for example: cleanup) |
+
+`Promise.all` rejects as soon as the first job fails, but it does **not cancel** the other jobs: they keep running in the background.
 
 Do **not** run many actions in parallel on the same page. There is only one mouse pointer and one focused field.
 
@@ -967,7 +1080,7 @@ async function exists(id: string): Promise<boolean> {
   }
   return cache.get(id)!;
 }
-// Call it 10 times in parallel with the same id => it may call the API 10 times
+// Call it 10 times in parallel with the same id and an empty cache => it calls the API 10 times
 ```
 
 The fix: store the **Promise** in the cache immediately, before you wait. Try writing it yourself in the practice part.
@@ -977,11 +1090,11 @@ The fix: store the **Promise** in the cache immediately, before you wait. Try wr
 [A] Fix the function `exists` so that 10 parallel calls make exactly 1 API call. Write a check that proves it.
 ?? Change the cache type to `Map<string, Promise<boolean>>`. Think more: if that call fails, what does the cache keep?
 @quiz
-Q: You need to close 3 browser sessions, and you want every session to be tried even if an earlier one fails. What do you use?
+Q: You need to close 3 browser sessions. You want to wait for all three and know the result of each one, even if one of them fails. What do you use?
 - Promise.all
 * Promise.allSettled
 - forEach with async
-> `allSettled` waits for all of them and tells you each result. After that, check and report the errors you met.
+> `allSettled` waits for all of them and tells you each result. `Promise.all` stops waiting at the first error and shows you only that one. After that, check and report the errors you met.
 Q: Should you fill 5 input fields with `Promise.all` to make it faster?
 - Yes
 * No
@@ -992,6 +1105,11 @@ In a multi-role framework, the fixture opens extra sessions for the manager and 
 - Sequential when jobs depend on each other; parallel when they are independent.
 - Do not use `forEach` with an async function.
 - Register the wait for an event before you act.
+@more
+- [MDN: Promise.all()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all): what happens when one job fails
+- [MDN: Promise.allSettled()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled): the shape of each returned result
+- [MDN: Array.prototype.forEach()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach): why it does not wait for async functions
+- [Playwright: Events](https://playwright.dev/docs/events): the "listen first, act after" pattern
 
 # L12 | Polling, timeouts, and waiting on conditions | 5 hours
 @goal
@@ -1045,8 +1163,9 @@ try {
 
 - `read` and `ok` are callbacks (L04), `T` is a generic (L08): everything you learned comes together here.
 - The error message says *what you waited for, how long, and what you saw*. The reader understands at once without running it again.
+- Know the limit: the function looks at the clock only *between* two reads. If `read` itself hangs, the timeout never happens. `withTimeout` from lesson L10 solves that part.
 
-Playwright has a built-in equivalent tool:
+Playwright has a built-in equivalent tool. By default, `expect.poll` waits up to 5 seconds and rests 100, 250, 500, and then 1000 ms between reads:
 
 ```ts
 await expect
@@ -1082,6 +1201,10 @@ Enterprise applications often recalculate after you leave an input field, and no
 - Wait for a condition, not for time.
 - On timeout, say clearly: what you waited for, how long, what you saw.
 - Watch out for a condition that is true too early.
+@more
+- [Playwright: Assertions](https://playwright.dev/docs/test-assertions): assertions that retry, `expect.poll`, and `expect.toPass`
+- [Playwright: Auto-waiting](https://playwright.dev/docs/actionability): what Playwright already waits for before each action
+- [Playwright: page.waitForTimeout](https://playwright.dev/docs/api/class-page#page-wait-for-timeout): the official reason not to wait for a fixed time
 
 # G1 | Mini-project and Gate 1 | End of week 4 and week 6
 @project
@@ -1105,6 +1228,7 @@ A command-line program that reads a test result file and prints a summary.
 Package `waitUntil` and `settle` into one module, with at least 5 checks: ready at once, ready after a few tries, timeout, the read function throws an error, the value fluctuates and then becomes stable.
 @gate
 Work alone, **no AI**, you may look at the official documentation.
+- Score 80/100 or more on the **end-of-phase test** (last entry of the lesson list): live coding, a timer and automatic grading.
 - Write a program of 40-60 lines with full types, from a task you have not seen before.
 - Read aloud and explain every line of a real helper file.
 - Find 5 async bugs that were planted in a piece of code.

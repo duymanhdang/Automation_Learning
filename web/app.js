@@ -26,7 +26,7 @@ const storage = {
 // ---------- State ----------
 function readFinished() {
   try {
-    return new Set(JSON.parse(storage.get('aqa-done', '[]')).filter((id) => LESSONS[id]));
+    return new Set(JSON.parse(storage.get('aqa-done-v2', '[]')).filter((id) => LESSONS[id]));
   } catch {
     return new Set();
   }
@@ -36,6 +36,15 @@ const state = {
   lang: storage.get('aqa-lang') === 'en' ? 'en' : 'vi',
   finished: readFinished(),
 };
+
+/** Best exam score per phase, for example { 1: 85 }. */
+function readScores() {
+  try {
+    return JSON.parse(storage.get('aqa-exam-best', '{}')) ?? {};
+  } catch {
+    return {};
+  }
+}
 
 // ---------- Lessons and phases ----------
 const lessonIds = Object.keys(LESSONS);
@@ -54,6 +63,12 @@ function currentLesson() {
   return (phase && lessonsOf(Number(phase[1]))[0]) ?? null;
 }
 
+/** #e2 = exam of phase 2. The capstone has no exam. */
+function currentExam() {
+  const phase = Number(/^#e(\d)$/.exec(location.hash)?.[1]);
+  return phase >= 1 && phase < CAPSTONE ? phase : null;
+}
+
 function goTo(target) {
   if (location.hash === `#${target}`) render();
   else location.hash = target;
@@ -69,10 +84,10 @@ const TIME_SPLIT = [
 ];
 const MILESTONES = [
   { week: 6, color: 'blue' },
-  { week: 10, color: 'green' },
-  { week: 15, color: 'purple' },
-  { week: 22, color: 'pink' },
-  { week: 26, color: 'amber' },
+  { week: 11, color: 'green' },
+  { week: 16, color: 'purple' },
+  { week: 24, color: 'pink' },
+  { week: 28, color: 'amber' },
 ];
 const ROAD =
   'M20 268C50 262 110 190 165 190S220 240 270 238 380 226 372 170 280 130 300 88 370 44 420 48 500 92 540 96';
@@ -119,12 +134,14 @@ function hero(t) {
 function phaseCard(t, text, i) {
   const phase = i + 1;
   const ids = lessonsOf(phase);
+  const best = readScores()[phase];
+  const score = best === undefined ? '' : ` · ${t.exam} ${best}/100`;
   return `<button class="phase-card phase-${phase}" data-go="p${phase}">
     <span class="phase-head">${PHASE_ICONS[i]}<span><b>${phaseName(phase)}</b>${t.weeks} ${PHASES[i].weeks}</span></span>
     <span class="phase-body"><h3>${text.title}</h3>
       <ul>${map(text.topics, (topic) => `<li>${topic}</li>`)}</ul>
       <span class="phase-output"><b>${t.youBuild}</b>${text.output}</span>
-      ${progressBar(ids)}<span class="phase-count">${finishedIn(ids)}/${ids.length} ${t.items}</span></span></button>`;
+      ${progressBar(ids)}<span class="phase-count">${finishedIn(ids)}/${ids.length} ${t.items}${score}</span></span></button>`;
 }
 
 function timeDonut(t) {
@@ -172,21 +189,27 @@ function roadmapPage() {
 }
 
 // ---------- Lesson page ----------
-function sidebar(t, id) {
-  const { phase } = LESSONS[id];
+/** current = id of the open lesson, or 'exam'. */
+function sidebar(t, phase, current) {
   const { weeks, hours } = PHASES[phase - 1];
   const ids = lessonsOf(phase);
+  const isCurrent = (itemId) => (itemId === current ? 'aria-current="page"' : '');
+  const best = readScores()[phase];
+  const exam =
+    phase === CAPSTONE
+      ? ''
+      : `<button class="side-item side-exam ${best >= 80 ? 'done' : ''}" data-go="e${phase}" ${isCurrent('exam')}>
+      <u>${best ?? '★'}</u><span>${t.phaseExam}</span></button>`;
   const item = (itemId) => {
     const isFinished = state.finished.has(itemId);
-    const current = itemId === id ? 'aria-current="page"' : '';
-    return `<button class="side-item ${isFinished ? 'done' : ''}" data-go="${itemId.toLowerCase()}" ${current}>
+    return `<button class="side-item ${isFinished ? 'done' : ''}" data-go="${itemId.toLowerCase()}" ${isCurrent(itemId)}>
       <u>${isFinished ? '✓ ' : ''}${itemId}</u><span>${LESSONS[itemId].title[state.lang]}</span></button>`;
   };
   return `<aside>
     <div class="side-head"><b>${phaseName(phase)}: ${t.phases[phase - 1].title}</b>
       <span>${t.weeks} ${weeks} · ${hours} ${t.hours} · ${finishedIn(ids)}/${ids.length}</span>${progressBar(ids)}</div>
     <button class="side-toggle" aria-expanded="false">${t.lessonList} ▾</button>
-    <div class="side-list">${map(ids, item)}</div></aside>`;
+    <div class="side-list">${map(ids, item)}${exam}</div></aside>`;
 }
 
 function lessonPage(id) {
@@ -197,7 +220,7 @@ function lessonPage(id) {
   const body = window.COURSE?.[state.lang]?.[id] ?? `<p>${t.loadError}</p>`;
   const step = (target, label) =>
     target ? `<button data-go="${target.toLowerCase()}">${label}</button>` : '<span></span>';
-  return `<div class="container lesson phase-${phase}">${sidebar(t, id)}<article>
+  return `<div class="container lesson phase-${phase}">${sidebar(t, phase, id)}<article>
     <div class="lesson-head"><small>${id} · ${time[state.lang]}</small><h1>${title[state.lang]}</h1><div class="section-nav"></div></div>
     <div id="lesson-body">${body}</div>
     <div class="lesson-foot">${step(lessonIds[position - 1], `← ${t.previous}`)}
@@ -205,11 +228,39 @@ function lessonPage(id) {
       ${step(lessonIds[position + 1], `${t.next} →`)}</div></article></div>`;
 }
 
+// ---------- Exam page ----------
+function examPage(phase) {
+  const t = TEXT[state.lang];
+  return `<div class="container lesson phase-${phase}">${sidebar(t, phase, 'exam')}<article>
+    <div class="lesson-head"><small>${phaseName(phase)}</small><h1>${t.phaseExam}: ${t.phases[phase - 1].title}</h1></div>
+    <div id="exam"></div></article></div>`;
+}
+
+let exams;
+function showExam(phase) {
+  loadScript('exams.js', () => {
+    if (currentExam() !== phase) return; // the reader went on while the file was loading
+    exams ??= window.createExamPage?.({
+      storage,
+      lang: () => state.lang,
+      lessonTitle: (id) => LESSONS[id].title[state.lang],
+      bestScore: (examPhase) => readScores()[examPhase],
+      saveScore(examPhase, score) {
+        const scores = readScores();
+        scores[examPhase] = Math.max(score, scores[examPhase] ?? 0);
+        storage.set('aqa-exam-best', JSON.stringify(scores));
+      },
+    });
+    if (exams) exams.show($('#exam'), phase);
+    else $('#exam').textContent = TEXT[state.lang].loadError;
+  });
+}
+
 // ---------- Header and footer ----------
 function renderHeader() {
   const t = TEXT[state.lang];
   const id = currentLesson();
-  const currentPhase = id ? LESSONS[id].phase : 0;
+  const currentPhase = currentExam() ?? (id ? LESSONS[id].phase : 0);
   const isDark = document.documentElement.dataset.themeMode === 'dark';
   document.documentElement.lang = state.lang;
 
@@ -252,9 +303,12 @@ function renderFooter() {
 // ---------- Rendering ----------
 function render({ scrollToTop = true } = {}) {
   const id = currentLesson();
+  const exam = currentExam();
   renderHeader();
   renderFooter();
-  $('#main').innerHTML = id ? lessonPage(id) : roadmapPage();
+  if (exam) $('#main').innerHTML = examPage(exam);
+  else $('#main').innerHTML = id ? lessonPage(id) : roadmapPage();
+  if (exam) showExam(exam);
   if (id) {
     $('.section-nav').innerHTML = map(
       $$('#lesson-body section'),
@@ -264,14 +318,22 @@ function render({ scrollToTop = true } = {}) {
   if (scrollToTop) scrollTo(0, 0);
 }
 
-/** Loads the lessons of one language once, then calls back (also on failure: the page shows a message). */
-function loadLanguage(lang, callback) {
-  if (window.COURSE?.[lang]) return callback();
+/** Loads a script once, then calls back (also on failure: the page shows a message). */
+const loadedScripts = new Set();
+function loadScript(src, callback) {
+  if (loadedScripts.has(src)) return callback();
   const script = document.createElement('script');
-  script.src = `content-${lang}.js`;
-  script.onload = script.onerror = callback;
+  script.src = src;
+  script.onload = () => {
+    loadedScripts.add(src);
+    callback();
+  };
+  script.onerror = callback;
   document.body.append(script);
 }
+
+const loadLanguage = (lang, callback) =>
+  window.COURSE?.[lang] ? callback() : loadScript(`content-${lang}.js`, callback);
 
 // ---------- Actions ----------
 function toggleTheme() {
@@ -323,7 +385,7 @@ function answerQuestion(option) {
 function toggleFinished() {
   const id = currentLesson();
   if (!state.finished.delete(id)) state.finished.add(id);
-  storage.set('aqa-done', JSON.stringify([...state.finished]));
+  storage.set('aqa-done-v2', JSON.stringify([...state.finished]));
   const body = $('#lesson-body'); // keep the same element: it holds quiz answers and open hints
   render({ scrollToTop: false });
   $('#lesson-body').replaceWith(body);
