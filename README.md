@@ -26,6 +26,8 @@ Tiến độ học, ngôn ngữ và giao diện sáng/tối được lưu trong 
 
 Phase 1–6 kết thúc bằng một mini-project và điều kiện qua chặng (G1–G6).
 
+Lộ trình chi tiết, dùng được cho nhiều ngôn ngữ và framework: [ROADMAP.md](ROADMAP.md).
+
 ## Phát triển
 
 Cần Node.js 20 trở lên và Google Chrome (dùng để chạy test).

@@ -9,7 +9,4 @@ playwright-report/
 .auth/
 
 # Personal study notes: keep them on your own machine
-/ROADMAP.md
-/PROGRESS.md
-/roadmap.html
-/roadmap.png
+/private/
