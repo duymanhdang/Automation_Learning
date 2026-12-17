@@ -7,7 +7,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const LANGUAGES = ['vi', 'en'];
 /** File order = phase order. The capstone is phase 7. */
 export const PHASE_FILES = ['phase-1', 'phase-2', 'phase-3', 'phase-4', 'phase-5', 'phase-6', 'capstone'];
-export const SECTIONS = ['goal', 'theory', 'code', 'practice', 'quiz', 'real', 'summary', 'project', 'gate'];
+export const SECTIONS = ['goal', 'theory', 'code', 'practice', 'quiz', 'real', 'summary', 'more', 'project', 'gate'];
 
 const LESSON_HEADING = /^# ([LGC]\d+) \| ([^|]+) \| ([^|]+)$/;
 

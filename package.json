@@ -4,7 +4,9 @@
   "private": true,
   "description": "A bilingual (Vietnamese / English) self-study course: from manual QA to automation engineer.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check-lessons.mjs",
@@ -12,7 +14,7 @@
     "format": "prettier --write web scripts tests playwright.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.10.0",
     "prettier": "^3.4.2",
     "typescript": "^5.7.2"

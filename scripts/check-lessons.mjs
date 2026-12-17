@@ -8,7 +8,10 @@ import path from 'node:path';
 import ts from 'typescript';
 import { ROOT, readLessons } from './course.mjs';
 
-const TMP = path.join(ROOT, '.tmp');
+const TMP = path.join(ROOT, '.tmp', String(process.pid)); // own folder, so checks can run side by side
+/** Optional: "npm run check -- 2 3" checks only phases 2 and 3 (7 = capstone). */
+const phases = process.argv.slice(2).map(Number);
+const selected = (lesson) => !phases.length || phases.includes(lesson.phase);
 const CODE_BLOCK = /```(json|ts|js)([^\n]*)\n([\s\S]*?)\n```/g;
 const errors = [];
 const count = { blocks: 0, run: 0 };
@@ -91,8 +94,8 @@ const shape = (lesson) =>
     .join('\n');
 
 fs.mkdirSync(TMP, { recursive: true });
-const vi = readLessons('vi');
-const en = readLessons('en');
+const vi = readLessons('vi').filter(selected);
+const en = readLessons('en').filter(selected);
 
 if (vi.map((l) => l.id).join() !== en.map((l) => l.id).join())
   errors.push('vi and en do not have the same lessons');
